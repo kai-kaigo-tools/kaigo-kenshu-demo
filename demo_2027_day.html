@@ -339,6 +339,51 @@ body {
   color: var(--warn-text);
 }
 
+.fiscal-end-banner {
+  background: #eff6ff;
+  border: 1px solid #93c5fd;
+  color: #1e3a8a;
+}
+
+.local-goals-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.5rem;
+}
+
+.local-goal-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  padding: 0.45rem 0.65rem;
+}
+
+.local-goal-item label {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0;
+  flex: 1;
+}
+
+.local-goal-item select {
+  inline-size: 98px;
+  min-block-size: 40px;
+  padding: 0.25rem 0.45rem;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.local-rules-badge-custom {
+  background: #fef3c7 !important;
+  color: #92400e !important;
+  border: 1px solid #f59e0b;
+}
+
 .banner-flex {
   display: flex;
   flex-wrap: wrap;
@@ -1897,8 +1942,14 @@ input:user-invalid, select:user-invalid {
 /* --- Data Actions Grid --- */
 .data-actions-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.9rem;
+}
+
+@media (max-width: 720px) {
+  .data-actions-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .action-box {
@@ -2054,12 +2105,12 @@ dialog h2 {
 
 @page {
   size: A4 portrait;
-  margin: 12mm;
+  margin: 12mm 12mm 12mm 18mm;
 }
 
 @page matrix {
   size: A4 landscape;
-  margin: 10mm;
+  margin: 10mm 10mm 10mm 18mm;
 }
 
 @media print {
@@ -2250,7 +2301,7 @@ dialog h2 {
           <span class="step-num" aria-hidden="true">4</span>
           <span class="step-text">
             <strong>職員管理・台帳</strong>
-            <small>一括登録・5年保管CSV</small>
+            <small>名簿登録・Excel出力・保存</small>
           </span>
         </button>
         <button type="button" role="tab" id="tab-guide" class="step-tab" aria-selected="false" tabindex="-1">
@@ -2277,7 +2328,7 @@ dialog h2 {
         <div class="topbar-controls">
           <button type="button" id="btn-toggle-staff-mode" class="btn btn-sm btn-mode-toggle" title="共用PCを職員へ渡すとき、名簿や削除機能を安全ロックできます">職員受講モードへ切替</button>
           <button type="button" id="btn-open-guide-tab" class="btn btn-sm">？ 使い方</button>
-          <span class="save-indicator" id="save-indicator">ブラウザ自動保存</span>
+          <span class="save-indicator" id="save-indicator" title="保存先はこのパソコンの現在のブラウザです。毎回同じブラウザ・同じフォルダから開いてください。">自動保存</span>
         </div>
       </header>
 
@@ -2292,8 +2343,30 @@ dialog h2 {
       </div>
 
       <div id="temp-path-warning" class="alert-banner alert-banner-danger" hidden role="alert">
-        <strong>【重要】ZIPファイルを解凍せず直接開いている可能性があります：</strong>
-        一時フォルダ（Temp）から開いたまま入力すると、PC再起動等で保存データが消えることがあります。必ずZIPファイルを右クリック→<strong>「すべて展開」</strong>し、デスクトップやドキュメント内の固定フォルダからHTMLファイルを開き直してください。
+        <strong>【重要】ZIPファイルを展開せず直接開いている可能性があります：</strong>
+        一時フォルダ（Temp）から開いたまま入力すると、PC再起動等で保存データが消えることがあります。必ずZIPファイルを右クリック→<strong>「すべて展開」</strong>し、デスクトップやドキュメント内の固定フォルダから <code>01_【ここをダブルクリック】…html</code> を開き直してください。
+      </div>
+
+      <div id="storage-warning-banner" class="alert-banner alert-banner-danger" hidden role="alert">
+        <strong>【重要】このブラウザは自動保存が無効になっています：</strong>
+        シークレットモード等で開いている可能性があります。通常ウィンドウで開き直すか、作業のたびに Step 4 の<strong>「丸ごとバックアップを保存」</strong>をご利用ください。
+      </div>
+
+      <div id="narrow-screen-warning" class="alert-banner remind-banner" hidden role="status">
+        <div class="banner-flex">
+          <span><strong>パソコン専用のご案内：</strong>スマートフォン・狭い画面では保存・印刷が正常にできない場合があります。パソコン（Chrome / Edge）で開き直してください。</span>
+          <button type="button" id="btn-dismiss-narrow-warn" class="btn btn-sm">閉じる</button>
+        </div>
+      </div>
+
+      <div id="fiscal-end-banner" class="alert-banner fiscal-end-banner manager-only-block" hidden role="status">
+        <div class="banner-flex">
+          <span><strong>2027年度末の準備案内：</strong>①今年度の「丸ごとバックアップ」「5年保管・閲覧用HTML」「Excel一覧」を5年保管フォルダへ保存しましょう ②来年度版（2028年度版）へ引き継ぐための「事業所・職員プロフィール」を書き出せます。</span>
+          <div class="btn-row">
+            <button type="button" id="btn-jump-fiscal-backup" class="btn btn-sm btn-primary">保存・引継ぎ画面へ</button>
+            <button type="button" id="btn-dismiss-fiscal-end" class="btn btn-sm">閉じる</button>
+          </div>
+        </div>
       </div>
 
       <div id="archive-mode-banner" class="alert-banner archive-banner" hidden role="status">
@@ -2309,12 +2382,12 @@ dialog h2 {
       <div id="backup-remind-banner" class="alert-banner remind-banner manager-only-block" hidden role="status">
         <div class="banner-flex">
           <span id="backup-remind-text">まだ別フォルダへ避難保存していない新しい記録があります。</span>
-          <button type="button" id="btn-jump-backup" class="btn btn-sm">Step 4 でCSV/JSON避難保存</button>
+          <button type="button" id="btn-jump-backup" class="btn btn-sm">Step 4 でバックアップ・Excel保存</button>
         </div>
       </div>
 
       <div id="demo-banner" class="demo-banner" hidden role="note">
-        <strong>無料体験版（サンプル）</strong>：先頭1テーマをフル体験いただけます（管理者コックピット・職員受講モード・内蔵操作ガイドも試用可）。残りのテーマとCSV/JSON出力は製品版で解放されます。印刷時は「サンプル版」の透かしが入ります。
+        <strong>無料体験版（サンプル）</strong>：先頭1テーマをフル体験いただけます（管理者コックピット・職員受講モード・自治体ルール詳細設定・内蔵操作ガイドも試用可）。残りのテーマとExcel一覧出力・バックアップ保存・閲覧用HTML保存は製品版で解放されます。印刷時は「サンプル版」の透かしが入ります。
       </div>
 
       <main id="main-content" class="workspace" tabindex="-1">
@@ -2521,6 +2594,43 @@ dialog h2 {
                 </summary>
                 <div class="sub-details-body">
                   <div id="facility-checklist-container" class="facility-check-list"></div>
+                </div>
+              </details>
+
+              <details id="local-rules-details" class="sub-details">
+                <summary class="sub-summary">
+                  <span>自治体の条例・市区町村（保険者）独自ルールに合わせる（詳細設定）</span>
+                  <span id="local-rules-badge" class="check-progress-badge">標準（国基準＋5年保管）</span>
+                </summary>
+                <div class="sub-details-body">
+                  <p class="field-hint" style="margin:0.4rem 0 0.75rem;">国の運営基準（厚生労働省）を標準設定にしています。記録の保存期間（国基準2年／多くの自治体条例で5年）や年間目標回数、自治体独自ルールは、管轄の指定権者・保険者基準に合わせて自由に変更できます。</p>
+                  <div class="form-grid">
+                    <div class="field">
+                      <label for="local-municipality">管轄の自治体・指定権者名（任意）</label>
+                      <input type="text" id="local-municipality" maxlength="80" placeholder="例：〇〇市 介護保険課">
+                    </div>
+                    <div class="field">
+                      <label for="local-retention-years">記録の保存期間（条例基準）</label>
+                      <select id="local-retention-years">
+                        <option value="5">5年間（多くの自治体条例・推奨）</option>
+                        <option value="2">2年間（国の最低基準）</option>
+                        <option value="3">3年間</option>
+                        <option value="7">7年間</option>
+                        <option value="10">10年間</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div style="margin-top:0.85rem;">
+                    <p style="margin:0 0 0.4rem;font-weight:700;font-size:0.9rem;">テーマ別の年間目標回数（自治体指導等で回数変更が必要な場合）</p>
+                    <div id="local-goals-grid" class="local-goals-grid"></div>
+                  </div>
+                  <div class="field" style="margin-top:0.85rem;">
+                    <label for="local-custom-note">自治体独自ルール・指導指針・過去の運営指導メモ（任意）</label>
+                    <textarea id="local-custom-note" rows="3" maxlength="1000" placeholder="例：〇〇市の指導指針により新任研修は入職後1か月以内に実施／事故報告書の提出期限は5日以内など（年間計画書A4印刷・5年保管閲覧用HTMLに自動反映されます）"></textarea>
+                  </div>
+                  <div class="btn-row" style="margin-top:0.7rem;">
+                    <button type="button" id="btn-reset-local-rules" class="btn btn-sm">国基準（標準設定）に戻す</button>
+                  </div>
                 </div>
               </details>
             </div>
@@ -2836,43 +2946,45 @@ dialog h2 {
             </div>
 
             <div class="card" id="data-management-card">
-              <h2 class="card-title">5年間データ保管・CSV避難保存・過去データ閲覧</h2>
+              <h2 class="card-title">5年間データ保管・バックアップ・Excel一覧出力</h2>
+              <p id="browser-storage-note" class="field-hint" style="margin:0 0 0.65rem;"></p>
               <div id="backup-status-summary" class="backup-status-bar">
-                最終避難保存：未実施（CSVまたはJSONで別フォルダへ定期保管をおすすめします）
+                最終バックアップ保存：未実施（丸ごとバックアップ・閲覧用HTML・Excel一覧で別フォルダへ定期保管をおすすめします）
               </div>
               <div class="data-actions-grid" style="margin-top:0.9rem;">
                 <div class="action-box">
-                  <h3>Excel閲覧・5年保管用（CSV避難保存）</h3>
-                  <p>文字化け・数式誤認識対策済み（UTF-8 BOM）。別フォルダへ避難保存すれば、Excelで5年前の履歴もすぐ確認できます。</p>
+                  <h3>Excelで開ける一覧表を保存（5年保管用）</h3>
+                  <p>文字化け・数式エラー対策済みです。別フォルダへ保存しておけば、Excelでいつでも5年前の記録を確認できます。</p>
                   <div class="btn-row">
-                    <button type="button" id="btn-export-matrix-csv" class="btn btn-primary btn-sm">受講マトリクスCSV</button>
-                    <button type="button" id="btn-export-detail-csv" class="btn btn-sm">受講履歴明細CSV（日時付）</button>
-                    <button type="button" id="btn-export-meeting-csv" class="btn btn-sm">検討会議事録CSV</button>
+                    <button type="button" id="btn-export-matrix-csv" class="btn btn-primary btn-sm">受講一覧（Excel用）</button>
+                    <button type="button" id="btn-export-detail-csv" class="btn btn-sm">受講履歴・日時付（Excel用）</button>
+                    <button type="button" id="btn-export-meeting-csv" class="btn btn-sm">検討会議事録（Excel用）</button>
                   </div>
                 </div>
                 <div class="action-box">
-                  <h3>アプリ復元・過去データ閲覧（JSON）</h3>
-                  <p>PC入替に備えた丸ごと保存と、<strong>今期データを上書きせずに過去のJSONを画面表示・印刷</strong>できる閲覧モードです。</p>
+                  <h3>丸ごとバックアップ ＆ 5年保管・閲覧用HTML</h3>
+                  <p>PC故障・買替えに備えるバックアップと、<strong>5年後もダブルクリック1回で当時の画面・印刷物をそのまま開ける閲覧用HTML（1枚完結）</strong>、過去データ閲覧モードです。</p>
                   <div class="btn-row">
-                    <button type="button" id="btn-export-all-json" class="btn btn-primary btn-sm">全データJSON保存</button>
-                    <label for="input-view-archive" class="btn btn-accent btn-sm">過去バックアップを閲覧（上書きなし）</label>
+                    <button type="button" id="btn-export-all-json" class="btn btn-primary btn-sm">丸ごとバックアップを保存</button>
+                    <button type="button" id="btn-export-snapshot-html" class="btn btn-accent btn-sm">5年保管・閲覧用HTMLを保存</button>
+                    <label for="input-view-archive" class="btn btn-sm">過去のバックアップを見る（上書きなし）</label>
                     <input type="file" id="input-view-archive" accept="application/json,.json" class="visually-hidden">
-                    <label for="input-import-all-json" class="btn btn-sm">JSONから復元（上書き）</label>
+                    <label for="input-import-all-json" class="btn btn-sm">バックアップファイルから戻す（上書き）</label>
                     <input type="file" id="input-import-all-json" accept="application/json,.json" class="visually-hidden">
                   </div>
                 </div>
                 <div class="action-box">
-                  <h3>翌年度版への引継ぎ（名簿だけ）</h3>
-                  <p>翌年度の「2028年度版」を開くとき、職員名簿だけそのまま移せます。</p>
+                  <h3>翌年度版・他シリーズへの引継ぎ</h3>
+                  <p>翌年度版（2028年度版）や姉妹アプリ（BCP総合パッケージ等）へ、<strong>事業所情報と職員名簿だけ</strong>をまとめて引き継げます。</p>
                   <div class="btn-row">
-                    <button type="button" id="btn-export-roster" class="btn btn-sm">職員名簿のみ保存</button>
-                    <label for="input-import-roster" class="btn btn-sm">職員名簿を読込</label>
+                    <button type="button" id="btn-export-roster" class="btn btn-sm">事業所・職員プロフィールを保存</button>
+                    <label for="input-import-roster" class="btn btn-sm">事業所・職員プロフィールを読込</label>
                     <input type="file" id="input-import-roster" accept="application/json,.json" class="visually-hidden">
                   </div>
                 </div>
                 <div class="action-box danger-box">
                   <h3>データの初期化</h3>
-                  <p>このアプリのブラウザ保存データをすべて消去します（実行前にJSON避難保存をおすすめします）。</p>
+                  <p>このアプリのブラウザ保存データをすべて消去します（実行前に「丸ごとバックアップを保存」をおすすめします）。</p>
                   <button type="button" id="btn-reset-all" class="btn btn-danger btn-sm">全データを初期化する</button>
                 </div>
               </div>
@@ -2897,9 +3009,9 @@ dialog h2 {
                 <article class="guide-box">
                   <h3>1. 初日の準備（3分）</h3>
                   <ol>
-                    <li>ZIPは必ず右クリック→<strong>「すべて展開」</strong>し、固定フォルダ（例：<code>ドキュメント\法定研修記録\2027年度\</code>）から本HTMLを開きます。</li>
-                    <li><strong>Step 1</strong> で事業所名・管理者名を入力し、<strong>Step 4</strong> で職員名簿を登録（Excelコピーの一括貼り付けで数十名も数秒）。</li>
-                    <li><strong>Step 1</strong> の「年間研修計画書をA4印刷」でバインダーの1ページ目を出力します。</li>
+                    <li>ZIPファイルは必ず右クリック→<strong>「すべて展開」</strong>で取り出し、固定フォルダ（例：<code>ドキュメント\法定研修記録\2027年度\</code>）から <code>01_【ここをダブルクリック】…html</code> を開きます。</li>
+                    <li><strong>Step 1</strong> で事業所名・管理者名を入力し、<strong>Step 4</strong> で職員名簿を登録（Excelコピーの一括貼り付けで数十名も数秒）。自治体独自ルールがあれば「詳細設定」で調整できます。</li>
+                    <li><strong>Step 1</strong> の「年間研修計画書をA4印刷」でバインダーの1ページ目を出力します（2穴左とじ用の左余白18mm設定済み）。</li>
                   </ol>
                 </article>
 
@@ -2917,7 +3029,7 @@ dialog h2 {
                   <ol>
                     <li><strong>全体・朝礼（15分）</strong>：<strong>Step 3</strong> の「15分タイマー」と「進行ヒント」を使って事例検討会を実施→議事録を保存＆A4印刷。</li>
                     <li><strong>各自の空き時間（10分）</strong>：共用PCの <strong>Step 2</strong> でスライド確認＋5問クイズ＋振り返りを記録（欠席者も同じ画面で後日フォロー）。</li>
-                    <li><strong>月末（2分）</strong>：<strong>Step 1</strong> の「未受講案内文をコピー」で残り職員へ声かけし、<strong>Step 4</strong> でCSV・JSONを別フォルダへ避難保存。</li>
+                    <li><strong>月末（2分）</strong>：<strong>Step 1</strong> の「未受講案内文をコピー」で残り職員へ声かけし、<strong>Step 4</strong> で丸ごとバックアップ・閲覧用HTML・Excel一覧を別フォルダへ保存。</li>
                   </ol>
                 </article>
 
@@ -2936,10 +3048,10 @@ dialog h2 {
 
             <div class="card">
               <h2 class="card-title">5年間データ保管のおすすめフォルダ構成 ＆ 過去データの見方</h2>
-              <p class="field-hint" style="margin:0 0 0.7rem;">国の基準は2年ですが、多くの自治体条例で5年保存が求められます。月末・年度末に <strong>Step 4 のCSV（Excel閲覧用）と全データJSON（アプリ復元・過去閲覧用）</strong> を別フォルダへ保存しておくと安心です。</p>
+              <p class="field-hint" style="margin:0 0 0.7rem;">国の基準は2年ですが、多くの自治体条例で5年保存が求められます。月末・年度末に <strong>Step 4 の「Excel一覧」「丸ごとバックアップ」「5年保管・閲覧用HTML（1枚完結）」</strong> を別フォルダへ保存しておくと安心です。</p>
               <pre class="guide-pre" id="guide-folder-tree"></pre>
               <ul class="guide-list">
-                <li><strong>過去年度の画面を見たいとき：</strong> Step 4 の「過去バックアップを閲覧（上書きなし）」から過去JSONを選ぶと、今期データを1文字も消さずに当時のマトリクス閲覧・A4印刷ができます。</li>
+                <li><strong>過去年度の画面を見たいとき：</strong> 「5年保管・閲覧用HTML」をそのままダブルクリックして開くか、Step 4 の「過去のバックアップを見る（今の記録は消えません）」から選んでください。</li>
                 <li><strong>印刷が端で切れるとき：</strong> ブラウザの印刷プレビューで「倍率：用紙に合わせる（または90%）」を選ぶと綺麗に収まります。</li>
               </ul>
             </div>
@@ -2950,7 +3062,7 @@ dialog h2 {
                 <details class="sub-details">
                   <summary class="sub-summary"><span>Q1. インターネット未接続の施設PCでも動きますか？外部へデータは送られませんか？</span></summary>
                   <div class="sub-details-body">
-                    <p>はい。外部サーバーへの通信は一切行わず、お使いのPCのブラウザ内（ローカル）だけで完結します。オフライン環境でも全機能・印刷・CSV/JSON保存が動作します。</p>
+                    <p>はい。外部サーバーへの通信は一切行わず、お使いのPCのブラウザ内（ローカル）だけで完結します。オフライン環境でも全機能・印刷・バックアップ・Excel一覧出力が動作します。</p>
                   </div>
                 </details>
                 <details class="sub-details">
@@ -2966,9 +3078,9 @@ dialog h2 {
                   </div>
                 </details>
                 <details class="sub-details">
-                  <summary class="sub-summary"><span>Q4. CSVをExcelで開いたら文字化けしたり、先頭の「-」が数式エラーになりませんか？</span></summary>
+                  <summary class="sub-summary"><span>Q4. Excel一覧表を開いたら文字化けしたり、先頭の「-」が数式エラーになりませんか？</span></summary>
                   <div class="sub-details-body">
-                    <p>UTF-8 BOM付き（文字化け防止）かつ数式誤認識防止処理を入れて出力しているため、Windows版Excelでそのまま開いて5年保管資料として閲覧できます。</p>
+                    <p>文字化け防止・数式誤認識防止処理を入れて出力しているため、Windows版Excelでそのまま開いて5年保管資料として閲覧できます。</p>
                   </div>
                 </details>
                 <details class="sub-details">
@@ -2978,9 +3090,9 @@ dialog h2 {
                   </div>
                 </details>
                 <details class="sub-details">
-                  <summary class="sub-summary"><span>Q6. 同じ事業所の別PCへデータごと移す・翌年度版へ名簿を引き継ぐ方法は？</span></summary>
+                  <summary class="sub-summary"><span>Q6. 同じ事業所の別PCへデータごと移す・翌年度版や姉妹アプリへ引き継ぐ方法は？</span></summary>
                   <div class="sub-details-body">
-                    <p>PC引越しは Step 4 の「全データJSON保存」→新しいPCで「JSONから復元（上書き）」で丸ごと移行できます。翌年度版へ名簿だけ移すときは「職員名簿のみ保存」→新年度版で「職員名簿を読込」を使います。</p>
+                    <p>PC引越しは Step 4 の「丸ごとバックアップを保存」→新しいPCで「バックアップファイルから戻す（上書き）」で丸ごと移行できます。また、5年後も別PCでそのまま見返したいときは「5年保管・閲覧用HTML」を保存しておくと便利です。翌年度版やBCPアプリへ事業所名・職員名簿だけ移すときは「事業所・職員プロフィールを保存／読込」を使います。なお、普段の自動保存はブラウザごと（Edge / Chrome）に分かれますので、毎回同じブラウザ・同じフォルダから開いてください。</p>
                   </div>
                 </details>
               </div>
@@ -2994,7 +3106,7 @@ dialog h2 {
                 </div>
                 <button type="button" id="btn-print-handover" class="btn btn-sm">引き継ぎメモをA4印刷</button>
               </div>
-              <textarea id="handover-memo" rows="5" maxlength="2000" style="margin-top:0.75rem;" placeholder="例：&#10;・研修アプリの固定フォルダ：D:\法定研修記録\2027年度\&#10;・CSV/JSONの避難先：共有NAS\総務\運営指導5年保管\&#10;・BCP計画書本体・各種指針ファイル：事務所キャビネット上段左&#10;・毎月25日に未受講スタッフへ朝礼とチャットで案内、月末にJSON保存"></textarea>
+              <textarea id="handover-memo" rows="5" maxlength="2000" style="margin-top:0.75rem;" placeholder="例：&#10;・研修アプリの固定フォルダ：D:\法定研修記録\2027年度\&#10;・バックアップ／閲覧用HTML／Excel一覧の保存先：共有NAS\総務\運営指導5年保管\&#10;・BCP計画書本体・各種指針ファイル：事務所キャビネット上段左&#10;・毎月25日に未受講スタッフへ朝礼とチャットで案内、月末に丸ごとバックアップ保存"></textarea>
             </div>
           </div>
         </section>
@@ -3002,7 +3114,7 @@ dialog h2 {
 
       <footer class="app-footer">
         <p id="footer-disclaimer"></p>
-        <p class="footer-sub">完全オフライン・単一HTMLローカル完結（外部サーバー通信なし）／ <span id="footer-pack-info"></span></p>
+        <p class="footer-sub">完全オフライン・単一HTMLローカル完結（外部サーバー通信なし）／ <span id="footer-law-basis"></span> ／ <span id="footer-pack-info"></span></p>
       </footer>
     </div>
   </div>
@@ -3093,7 +3205,7 @@ dialog h2 {
   </dialog>
 
   <script>
-    const __PACK__ = {"packId":"2027_day","fiscalYear":2027,"serviceType":"デイサービス（通所介護）","serviceShort":"デイサービス","fileBaseName":"法定研修アプリ_デイサービス_2027年度版","appTitle":"【デイサービス専用】2027年度 法定研修＆事例検討会フルパッケージ","shortBadge":"デイサービス専用・2027年度版","version":"2.0.0","storageKey":"kaigo_kenshu_2027_day_v1","demoThemeLimit":1,"priceLabel":"1,980円","facilityChecklist":[{"id":"fc-guidelines","label":"各種指針の整備（高齢者虐待防止・感染症対策）と担当者選任","note":"事務所へ備え置き、送迎担当・パートを含む全職員へ周知"},{"id":"fc-committees","label":"各委員会の定期開催（感染対策：おおむね6ヶ月毎／虐待防止：定期）","note":"検討結果を欠席者含む全職員へ周知した記録を保管"},{"id":"fc-bcp-doc","label":"BCP計画書本体（自然災害・感染症）の策定と見直し","note":"本アプリはBCP研修・机上ワーク記録を担います。計画書本体は事業所の立地・送迎ルートに合わせて別管理"},{"id":"fc-practical-drill","label":"実動の避難・送迎災害対応・感染実技訓練と車載防災点検","note":"嘔吐物模擬処理・PPE着脱・送迎車防災ポーチ点検・SMS連絡テストを実技で実施"},{"id":"fc-restraint-log","label":"緊急やむを得ず身体拘束を行う場合の記録様式整備","note":"態様・時間・心身の状況・緊急やむを得ない理由を漏れなく記録できる体制を整備"},{"id":"fc-retention","label":"外部資格研修修了証（認知症介護基礎研修等）と記録の5年保管体制","note":"国基準2年・多くの自治体条例で5年保存。月末・年度末にCSV・JSONを別フォルダへ避難保存"}],"themeColors":{"primary":"#b84a27","primaryHover":"#94391c","primarySoft":"#fdf0eb","accent":"#2d5a53","accentSoft":"#e6f2f0","sidebarBg":"#3b2c27"},"disclaimer":"本アプリは事業所内で実施する法定研修・事例検討会の補助ツールです。認知症介護基礎研修・喀痰吸引等研修など、都道府県・指定研修機関が実施する外部資格研修の修了を代替するものではありません。最終的な実施回数・基準は指定権者および最新の公的通知をご確認ください。","themes":[{"id":"abuse","title":"高齢者虐待防止","shortTitle":"虐待防止","recommendedPerYear":1,"defaultPlanMonths":"5月（＋新規採用時）","categoryLabel":"義務（年1回以上＋新規採用時・未実施減算1%）","estimatedMinutes":25,"slides":[{"heading":"1. 制度の急所（通所介護の必須4点セットと減算）","bullets":["通所介護でも「指針整備・虐待防止検討委員会の定期開催・研修（年1回以上＋新規採用時）・担当者選任」の4点が必須。1つでも欠けると高齢者虐待防止措置未実施減算（所定単位数の1%）の対象になる。","対象は正職員だけでなくパート・送迎ドライバー・看護職・機能訓練指導員を含む全従業者。","計画・資料・名簿・実施記録は国基準2年（多くの自治体条例や返還時効を踏まえ5年保管推奨）。"]},{"heading":"2. デイサービスの『集団進行』で起きやすい虐待の芽","bullets":["5類型：①身体的虐待 ②介護等の放棄（ネグレクト） ③心理的虐待 ④性的虐待 ⑤経済的虐待。","入浴・昼食・トイレ誘導・帰宅送迎など時間が決まった集団進行ほど、「早くして」「バスが出ますよ」といった急かし（スピーチロック）や排泄の後回しが起きやすい。","レクリエーションで人前に出して失敗を笑ったり、参加を嫌がる方を「この人だけやらない」と大声で扱うことも尊厳を傷つける心理的虐待の芽になる。"]},{"heading":"3. 送迎・更衣介助で気づく『在宅虐待サイン』とNG→OK声かけ","bullets":["通所介護は家庭と繋がる重要な窓口。不自然な青あざ・同じ服の連続・極端な衛生悪化・急な体重減少・家族を怯える様子に気づいたら、決めつけず事実を客観記録する。","NG「もう送迎バスが出るのでトイレは我慢してください！」 → OK「おトイレですね。すぐご案内しますね。出発が数分遅れる連絡は事務所から入れますのでご安心ください」","NG（家族へ電話で）「叩きましたか？」と問いただす → OK：まず管理者・看護職へ報告し、ケアマネ・地域包括・市町村と連携して背景（介護疲労含む）を慎重に確認する。"]},{"heading":"4. 報告・市町村通報と不利益取扱いの禁止","bullets":["「おかしいかも」と感じた時点で抱え込まず、日時・場所・観察した事実と本人の言葉をメモして虐待防止担当者・管理者へ即相談する。","高齢者虐待防止法では、養護者（家族等）や従事者による虐待を受けたと思われる高齢者を発見した際の市町村通報義務と、通報職員への不利益取扱い禁止が定められている。"]}],"quizzes":[{"id":"d-abuse-1","question":"通所介護（デイサービス）における高齢者虐待防止措置の義務と研修対象として、最も適切なものはどれか。","choices":["通所介護は日帰りなので、指針と担当者があれば研修や委員会は任意である","虐待防止研修は介護職のみ対象で、ドライバーやパート職員は対象外である","指針・委員会・担当者に加え全従業者への年1回以上＋新規研修が必要で、未実施時は1%減算になる","市町村から指導を受けるまでは、研修資料や受講名簿を残さなくてよい"],"answerIndex":2,"explanation":"通所介護でも全従業者を対象に年1回以上＋新規採用時の研修、委員会定期開催、指針整備、担当者設置が必須です。1つでも欠けると高齢者虐待防止措置未実施減算（1%）の対象となります。"},{"id":"d-abuse-2","question":"帰宅送迎の出発5分前にトイレを希望した利用者に対し、「バスが遅れるので家まで我慢してください！」とデイルームで皆の前で強く制止し乗車させた。最も適切な評価はどれか。","choices":["羞恥心を与える心理的虐待および必要な排泄介助の放棄（ネグレクト）に該当するおそれが高い","他の利用者の帰宅時刻を守る業務判断であり、不適切ケアには該当しない","安全ベルトを締めて車いすへ丁寧に乗車させ、到着後に連絡帳へ「バタバタしてすみません」と書けば問題ない","利用者が黙って送迎車へ乗ったため、本人の同意があったとみなされる"],"answerIndex":0,"explanation":"送迎時刻を理由にした排泄の我慢強要や人前での叱責は尊厳を大きく傷つけます。出発30分前からの先便優先トイレ誘導や、遅延時は事務所から家族へ連絡する仕組みで解決します。"},{"id":"d-abuse-3","question":"入浴時の更衣介助で、利用者の上腕と背中にこれまで見なかった複数箇所の内出血（青あざ）を発見した。最初の行動として最も適切なものはどれか。","choices":["早期解決を最優先し、その場ですぐご家族へ電話をして「ご自宅で叩いたり強く掴んだりしましたか」と直接確認する","高齢者は自宅でもぶつけやすいため大騒ぎしないよう記録へは残さず、次の利用日まで特に触れずに様子を見る","原因を調べるため、同じ送迎便の他の利用者やデイルームの周囲の方へ「最近何か聞いていませんか」と尋ねて回る","日時・部位・大きさ・本人の言葉を客観記録し、看護職・管理者へ速やかに報告して連携を判断する"],"answerIndex":3,"explanation":"家族へ直接問いただすと関係悪化や利用拒否・隠蔽につながる危険があります。まず客観的事実を記録し、転倒・内服（抗凝固薬等）・家庭内介護疲労など多角的に管理者・医療職・ケアマネと慎重に確認します。"},{"id":"d-abuse-4","question":"集団レクリエーションへの参加をためらう認知症の利用者に対し、場を盛り上げるつもりで「〇〇さんだけいつもサボっていますよ！」と大声で他の利用者の前でからかった。この対応の評価はどれか。","choices":["職員が笑顔で冗談っぽく言っていれば、場を和ませる良い関わりである","本人の誇りや羞恥心を傷つける不適切ケアであり、心理的虐待につながるおそれがある","認知症がある方はすぐに忘れてしまうため、一時的に気まずくなっても影響はない","計画にレク参加とある以上、本人が拒否しても必ず全員参加させる必要がある"],"answerIndex":1,"explanation":"認知症があっても感情やプライドはしっかり残っており、嫌な気持ちや居場所のなさ（不穏・利用拒否）は強く残ります。参加を強制せず、個別に関わり方や役割を選べる雰囲気づくりが大切です。"},{"id":"d-abuse-5","question":"高齢者虐待防止法に基づき、従事者が虐待を疑って市町村へ相談・通報した場合の法的な保護として正しいものはどれか。","choices":["正当な通報・相談を理由とした解雇、降格、シフト削減などの不利益取扱いは法律で禁止されている","事業所内の同僚による虐待疑いだけは通報義務の対象だが、在宅のご家族による虐待疑いは事業所の対象外となっている","通報で家族から苦情が来た場合、通報職員個人が守秘義務違反を負う","市町村への相談は管理者の書面許可がない限り一切行ってはならない"],"answerIndex":0,"explanation":"養護者（家族等）による虐待も施設従事者による虐待も通報義務の対象であり、正当な通報をした従事者に対する不利益な取扱いは法律で明確に禁止されています。"}],"caseStudy":{"title":"ケース：午後の帰宅送迎前、トイレ介助の順番待ちで強い口調になりやすい","scenario":"16時の帰宅送迎出発直前に複数の利用者がトイレを希望し、送迎遅れに焦った職員が「もう時間ないから早くしてください！みんな待っていますよ！」と急かしてしまう場面が続いている。","discussionPoints":["送迎出発前のどの時間帯からトイレ混雑が始まっているか（15時のおやつ後からの流れを時系列で確認）","職員の焦り・急かす言葉をなくすため、先便グループからの計画的誘導や役割分担をどう変えられるか","やむを得ず送迎出発が5〜10分遅れるとき、誰がどの手順でご家族・次便ドライバーへ連絡するルールにするか"],"actionTemplates":["送迎出発30分前から『先便グループ』のトイレ声かけを順次開始し、直前集中を解消する","出発が5分以上遅れる見込みのときは無理に急がせず、事務所担当がご家族へ一報を入れるルールを明文化する","おやつ後のトイレ誘導状況を見える化するホワイトボードを置き、声かけ漏れと重複を防ぐ"],"facilitatorTips":{"icebreaker":"議論が止まったら：「帰宅前の15時半〜16時って、現場で一番バタバタしますよね。トイレ以外に何が重なって焦りやすいか、まず全部出してみましょう」と問いかけると現場の声が集まります。","wrapUp":"着地ポイント：「急かさないように気をつける」で終わらせず、「先便30分前声かけ」「遅延時の事務所連絡ルール」「誘導ボード化」の仕組み3点へ落として議事録にまとめましょう。"}},"locked":false},{"id":"infection","title":"感染症・食中毒対策","shortTitle":"感染症対策","recommendedPerYear":1,"defaultPlanMonths":"6月・11月推奨（年1回以上義務）","scopeNote":"※本テーマは感染症の知識研修・机上シミュレーション用です。PPE着脱や嘔吐物処理の実技訓練・指針整備は事業所で別途組み合わせて実施してください。","categoryLabel":"義務（委員会おおむね6月毎・研修/訓練年1回以上 ※年2回推奨）","estimatedMinutes":25,"locked":true,"slides":[],"quizzes":[],"caseStudy":null},{"id":"bcp-disaster","title":"BCP訓練・自然災害（送迎中想定）","shortTitle":"BCP自然災害","recommendedPerYear":1,"defaultPlanMonths":"9月","scopeNote":"※本テーマは自然災害BCPの知識研修・机上シミュレーション記録用です。BCP計画書本体・実動避難訓練・送迎車防災ポーチ点検は各事業所の立地・ルートに合わせて別途実施してください。","categoryLabel":"義務（年1回以上・研修/訓練・未策定減算1%）","estimatedMinutes":25,"locked":true,"slides":[],"quizzes":[],"caseStudy":null},{"id":"bcp-infection","title":"BCP訓練・感染症（陽性判明・縮小営業想定）","shortTitle":"BCP感染症","recommendedPerYear":1,"defaultPlanMonths":"11月","scopeNote":"※本テーマは感染症BCPの知識研修・机上シミュレーション記録用です。BCP計画書本体・連絡網更新・生活影響度リスト整備は事業所の体制に合わせて別途実施してください。","categoryLabel":"義務（年1回以上・研修/訓練・未策定減算1%）","estimatedMinutes":20,"locked":true,"slides":[],"quizzes":[],"caseStudy":null},{"id":"safety-restraint","title":"送迎・入浴・誤嚥急変・身体拘束と医行為境界","shortTitle":"送迎・入浴・拘束","recommendedPerYear":1,"defaultPlanMonths":"7月・1月推奨","scopeNote":"","categoryLabel":"安全管理（置き去り・急変・身体拘束記録義務・医行為境界）","estimatedMinutes":25,"locked":true,"slides":[],"quizzes":[],"caseStudy":null},{"id":"harassment","title":"ハラスメント対策・連絡帳・プライバシー保護","shortTitle":"ハラスメント・記録","recommendedPerYear":1,"defaultPlanMonths":"8月（＋新規採用時）","scopeNote":"","categoryLabel":"措置義務（2026年10月カスハラ法改正・連絡帳・SNS）","estimatedMinutes":20,"locked":true,"slides":[],"quizzes":[],"caseStudy":null}]};
+    const __PACK__ = {"packId":"2027_day","fiscalYear":2027,"serviceType":"デイサービス（通所介護）","serviceShort":"デイサービス","fileBaseName":"法定研修アプリ_デイサービス_2027年度版","appTitle":"【デイサービス専用】2027年度 法定研修＆事例検討会フルパッケージ","shortBadge":"デイサービス専用・2027年度版","serviceSlug":"デイサービス","version":"2.1.0","lawBasisLabel":"国基準ベース（2026年12月確認／2027年4月改定最終通知は2027年2〜3月に照合予定）","storageKey":"kaigo_kenshu_2027_day_v1","demoThemeLimit":1,"priceLabel":"1,980円","facilityChecklist":[{"id":"fc-guidelines","label":"各種指針の整備（高齢者虐待防止・感染症対策）と担当者選任","note":"事務所へ備え置き、送迎担当・パートを含む全職員へ周知"},{"id":"fc-committees","label":"各委員会の定期開催（感染対策：おおむね6ヶ月毎／虐待防止：定期）","note":"検討結果を欠席者含む全職員へ周知した記録を保管"},{"id":"fc-bcp-doc","label":"BCP計画書本体（自然災害・感染症）の策定と見直し","note":"本アプリはBCP研修・机上ワーク記録を担います。計画書本体は事業所の立地・送迎ルートに合わせて別管理"},{"id":"fc-practical-drill","label":"実動の避難・送迎災害対応・感染実技訓練と車載防災点検","note":"嘔吐物模擬処理・PPE着脱・送迎車防災ポーチ点検・SMS連絡テストを実技で実施"},{"id":"fc-restraint-log","label":"緊急やむを得ず身体拘束を行う場合の記録様式整備","note":"態様・時間・心身の状況・緊急やむを得ない理由を漏れなく記録できる体制を整備"},{"id":"fc-retention","label":"外部資格研修修了証（認知症介護基礎研修等）と記録の5年保管体制","note":"国基準2年・多くの自治体条例で5年保存。月末・年度末にExcel一覧・バックアップ・閲覧用HTMLを別フォルダへ保存"}],"themeColors":{"primary":"#b84a27","primaryHover":"#94391c","primarySoft":"#fdf0eb","accent":"#2d5a53","accentSoft":"#e6f2f0","sidebarBg":"#3b2c27"},"disclaimer":"本アプリは事業所内で実施する法定研修・事例検討会の補助ツールです。認知症介護基礎研修・喀痰吸引等研修など、都道府県・指定研修機関が実施する外部資格研修の修了を代替するものではありません。最終的な実施回数・基準は指定権者および最新の公的通知をご確認ください。","themes":[{"id":"abuse","title":"高齢者虐待防止","shortTitle":"虐待防止","recommendedPerYear":1,"defaultPlanMonths":"5月（＋新規採用時）","categoryLabel":"義務（年1回以上＋新規採用時・未実施減算1%）","estimatedMinutes":25,"slides":[{"heading":"1. 制度の急所（通所介護の必須4点セットと減算）","bullets":["通所介護でも「指針整備・虐待防止検討委員会の定期開催・研修（年1回以上＋新規採用時）・担当者選任」の4点が必須。1つでも欠けると高齢者虐待防止措置未実施減算（所定単位数の1%）の対象になる。","対象は正職員だけでなくパート・送迎ドライバー・看護職・機能訓練指導員を含む全従業者。","計画・資料・名簿・実施記録は国基準2年（多くの自治体条例や返還時効を踏まえ5年保管推奨）。"]},{"heading":"2. デイサービスの『集団進行』で起きやすい虐待の芽","bullets":["5類型：①身体的虐待 ②介護等の放棄（ネグレクト） ③心理的虐待 ④性的虐待 ⑤経済的虐待。","入浴・昼食・トイレ誘導・帰宅送迎など時間が決まった集団進行ほど、「早くして」「バスが出ますよ」といった急かし（スピーチロック）や排泄の後回しが起きやすい。","レクリエーションで人前に出して失敗を笑ったり、参加を嫌がる方を「この人だけやらない」と大声で扱うことも尊厳を傷つける心理的虐待の芽になる。"]},{"heading":"3. 送迎・更衣介助で気づく『在宅虐待サイン』とNG→OK声かけ","bullets":["通所介護は家庭と繋がる重要な窓口。不自然な青あざ・同じ服の連続・極端な衛生悪化・急な体重減少・家族を怯える様子に気づいたら、決めつけず事実を客観記録する。","NG「もう送迎バスが出るのでトイレは我慢してください！」 → OK「おトイレですね。すぐご案内しますね。出発が数分遅れる連絡は事務所から入れますのでご安心ください」","NG（家族へ電話で）「叩きましたか？」と問いただす → OK：まず管理者・看護職へ報告し、ケアマネ・地域包括・市町村と連携して背景（介護疲労含む）を慎重に確認する。"]},{"heading":"4. 報告・市町村通報と不利益取扱いの禁止","bullets":["「おかしいかも」と感じた時点で抱え込まず、日時・場所・観察した事実と本人の言葉をメモして虐待防止担当者・管理者へ即相談する。","高齢者虐待防止法では、養護者（家族等）や従事者による虐待を受けたと思われる高齢者を発見した際の市町村通報義務と、通報職員への不利益取扱い禁止が定められている。"]}],"quizzes":[{"id":"d-abuse-1","question":"通所介護（デイサービス）における高齢者虐待防止措置の義務と研修対象として、最も適切なものはどれか。","choices":["通所介護は日帰りなので、指針と担当者があれば研修や委員会は任意である","虐待防止研修は介護職のみ対象で、ドライバーやパート職員は対象外である","指針・委員会・担当者に加え全従業者への年1回以上＋新規研修が必要で、未実施時は1%減算になる","市町村から指導を受けるまでは、研修資料や受講名簿を残さなくてよい"],"answerIndex":2,"explanation":"通所介護でも全従業者を対象に年1回以上＋新規採用時の研修、委員会定期開催、指針整備、担当者設置が必須です。1つでも欠けると高齢者虐待防止措置未実施減算（1%）の対象となります。"},{"id":"d-abuse-2","question":"帰宅送迎の出発5分前にトイレを希望した利用者に対し、「バスが遅れるので家まで我慢してください！」とデイルームで皆の前で強く制止し乗車させた。最も適切な評価はどれか。","choices":["羞恥心を与える心理的虐待および必要な排泄介助の放棄（ネグレクト）に該当するおそれが高い","他の利用者の帰宅時刻を守る業務判断であり、不適切ケアには該当しない","安全ベルトを締めて車いすへ丁寧に乗車させ、到着後に連絡帳へ「バタバタしてすみません」と書けば問題ない","利用者が黙って送迎車へ乗ったため、本人の同意があったとみなされる"],"answerIndex":0,"explanation":"送迎時刻を理由にした排泄の我慢強要や人前での叱責は尊厳を大きく傷つけます。出発30分前からの先便優先トイレ誘導や、遅延時は事務所から家族へ連絡する仕組みで解決します。"},{"id":"d-abuse-3","question":"入浴時の更衣介助で、利用者の上腕と背中にこれまで見なかった複数箇所の内出血（青あざ）を発見した。最初の行動として最も適切なものはどれか。","choices":["早期解決を最優先し、その場ですぐご家族へ電話をして「ご自宅で叩いたり強く掴んだりしましたか」と直接確認する","高齢者は自宅でもぶつけやすいため大騒ぎしないよう記録へは残さず、次の利用日まで特に触れずに様子を見る","原因を調べるため、同じ送迎便の他の利用者やデイルームの周囲の方へ「最近何か聞いていませんか」と尋ねて回る","日時・部位・大きさ・本人の言葉を客観記録し、看護職・管理者へ速やかに報告して連携を判断する"],"answerIndex":3,"explanation":"家族へ直接問いただすと関係悪化や利用拒否・隠蔽につながる危険があります。まず客観的事実を記録し、転倒・内服（抗凝固薬等）・家庭内介護疲労など多角的に管理者・医療職・ケアマネと慎重に確認します。"},{"id":"d-abuse-4","question":"集団レクリエーションへの参加をためらう認知症の利用者に対し、場を盛り上げるつもりで「〇〇さんだけいつもサボっていますよ！」と大声で他の利用者の前でからかった。この対応の評価はどれか。","choices":["職員が笑顔で冗談っぽく言っていれば、場を和ませる良い関わりである","本人の誇りや羞恥心を傷つける不適切ケアであり、心理的虐待につながるおそれがある","認知症がある方はすぐに忘れてしまうため、一時的に気まずくなっても影響はない","計画にレク参加とある以上、本人が拒否しても必ず全員参加させる必要がある"],"answerIndex":1,"explanation":"認知症があっても感情やプライドはしっかり残っており、嫌な気持ちや居場所のなさ（不穏・利用拒否）は強く残ります。参加を強制せず、個別に関わり方や役割を選べる雰囲気づくりが大切です。"},{"id":"d-abuse-5","question":"高齢者虐待防止法に基づき、従事者が虐待を疑って市町村へ相談・通報した場合の法的な保護として正しいものはどれか。","choices":["正当な通報・相談を理由とした解雇、降格、シフト削減などの不利益取扱いは法律で禁止されている","事業所内の同僚による虐待疑いだけは通報義務の対象だが、在宅のご家族による虐待疑いは事業所の対象外となっている","通報で家族から苦情が来た場合、通報職員個人が守秘義務違反を負う","市町村への相談は管理者の書面許可がない限り一切行ってはならない"],"answerIndex":0,"explanation":"養護者（家族等）による虐待も施設従事者による虐待も通報義務の対象であり、正当な通報をした従事者に対する不利益な取扱いは法律で明確に禁止されています。"}],"caseStudy":{"title":"ケース：午後の帰宅送迎前、トイレ介助の順番待ちで強い口調になりやすい","scenario":"16時の帰宅送迎出発直前に複数の利用者がトイレを希望し、送迎遅れに焦った職員が「もう時間ないから早くしてください！みんな待っていますよ！」と急かしてしまう場面が続いている。","discussionPoints":["送迎出発前のどの時間帯からトイレ混雑が始まっているか（15時のおやつ後からの流れを時系列で確認）","職員の焦り・急かす言葉をなくすため、先便グループからの計画的誘導や役割分担をどう変えられるか","やむを得ず送迎出発が5〜10分遅れるとき、誰がどの手順でご家族・次便ドライバーへ連絡するルールにするか"],"actionTemplates":["送迎出発30分前から『先便グループ』のトイレ声かけを順次開始し、直前集中を解消する","出発が5分以上遅れる見込みのときは無理に急がせず、事務所担当がご家族へ一報を入れるルールを明文化する","おやつ後のトイレ誘導状況を見える化するホワイトボードを置き、声かけ漏れと重複を防ぐ"],"facilitatorTips":{"icebreaker":"議論が止まったら：「帰宅前の15時半〜16時って、現場で一番バタバタしますよね。トイレ以外に何が重なって焦りやすいか、まず全部出してみましょう」と問いかけると現場の声が集まります。","wrapUp":"着地ポイント：「急かさないように気をつける」で終わらせず、「先便30分前声かけ」「遅延時の事務所連絡ルール」「誘導ボード化」の仕組み3点へ落として議事録にまとめましょう。"}},"locked":false},{"id":"infection","title":"感染症・食中毒対策","shortTitle":"感染症対策","recommendedPerYear":1,"defaultPlanMonths":"6月・11月推奨（年1回以上義務）","scopeNote":"※本テーマは感染症の知識研修・机上シミュレーション用です。PPE着脱や嘔吐物処理の実技訓練・指針整備は事業所で別途組み合わせて実施してください。","categoryLabel":"義務（委員会おおむね6月毎・研修/訓練年1回以上 ※年2回推奨）","estimatedMinutes":25,"locked":true,"slides":[],"quizzes":[],"caseStudy":null},{"id":"bcp-disaster","title":"BCP訓練・自然災害（送迎中想定）","shortTitle":"BCP自然災害","recommendedPerYear":1,"defaultPlanMonths":"9月","scopeNote":"※本テーマは自然災害BCPの知識研修・机上シミュレーション記録用です。BCP計画書本体・実動避難訓練・送迎車防災ポーチ点検は各事業所の立地・ルートに合わせて別途実施してください。","categoryLabel":"義務（年1回以上・研修/訓練・未策定減算1%）","estimatedMinutes":25,"locked":true,"slides":[],"quizzes":[],"caseStudy":null},{"id":"bcp-infection","title":"BCP訓練・感染症（陽性判明・縮小営業想定）","shortTitle":"BCP感染症","recommendedPerYear":1,"defaultPlanMonths":"11月","scopeNote":"※本テーマは感染症BCPの知識研修・机上シミュレーション記録用です。BCP計画書本体・連絡網更新・生活影響度リスト整備は事業所の体制に合わせて別途実施してください。","categoryLabel":"義務（年1回以上・研修/訓練・未策定減算1%）","estimatedMinutes":20,"locked":true,"slides":[],"quizzes":[],"caseStudy":null},{"id":"safety-restraint","title":"送迎・入浴・誤嚥急変・身体拘束と医行為境界","shortTitle":"送迎・入浴・拘束","recommendedPerYear":1,"defaultPlanMonths":"7月・1月推奨","scopeNote":"","categoryLabel":"安全管理（置き去り・急変・身体拘束記録義務・医行為境界）","estimatedMinutes":25,"locked":true,"slides":[],"quizzes":[],"caseStudy":null},{"id":"harassment","title":"ハラスメント対策・連絡帳・プライバシー保護","shortTitle":"ハラスメント・記録","recommendedPerYear":1,"defaultPlanMonths":"8月（＋新規採用時）","scopeNote":"","categoryLabel":"措置義務（2026年10月カスハラ法改正・連絡帳・SNS）","estimatedMinutes":20,"locked":true,"slides":[],"quizzes":[],"caseStudy":null}]};
     const __IS_DEMO__ = true;
   </script>
   <script>
@@ -3102,9 +3214,31 @@ dialog h2 {
 
   const PACK = __PACK__;
   const IS_DEMO = Boolean(__IS_DEMO__);
-  const SCHEMA_VERSION = 4;
+  const SCHEMA_VERSION = 5;
   const STORAGE_KEY = PACK.storageKey + (IS_DEMO ? '_demo' : '');
   const naturalCollator = new Intl.Collator('ja', { numeric: true, sensitivity: 'base' });
+
+  function getServiceSlug() {
+    return String(PACK.serviceSlug || PACK.serviceShort || PACK.serviceType).replace(/[\\/:*?"<>|\s]/g, '');
+  }
+
+  function detectBrowserLabel() {
+    const ua = String(navigator.userAgent || '');
+    if (/Edg\//i.test(ua)) return 'Microsoft Edge';
+    if (/Chrome\//i.test(ua) && !/Edg\//i.test(ua)) return 'Google Chrome';
+    if (/Firefox\//i.test(ua)) return 'Firefox';
+    if (/Safari\//i.test(ua) && !/Chrome\//i.test(ua)) return 'Safari';
+    return 'お使いのブラウザ';
+  }
+
+  function escapeHtml(val) {
+    return String(val ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
 
   const DEFAULT_FACILITY_CHECKLIST = [
     { id: 'fc-guidelines', label: '各種指針の整備（虐待防止・感染症対策・必要に応じ身体拘束適正化）と担当者選任', note: '事務所へ備え置き、新規採用時・改訂時に全職員へ周知' },
@@ -3112,7 +3246,7 @@ dialog h2 {
     { id: 'fc-bcp-doc', label: 'BCP計画書本体（自然災害・感染症）の策定と見直し', note: '本アプリはBCP研修・机上ワーク記録を担います。計画書本体は事業所に合わせて別管理' },
     { id: 'fc-practical-drill', label: '実動の防災避難・感染実技訓練と備蓄・連絡網の現物点検', note: 'PPE着脱・嘔吐物処理・防災備蓄の期限確認などを年1回以上実技で実施' },
     { id: 'fc-external-cert', label: '外部公的資格研修の修了証保管（認知症介護基礎研修 等）', note: '修了状況の控えはStep 4の「外部研修メモ」欄で一覧管理できます' },
-    { id: 'fc-retention', label: '研修・委員会記録の5年保管体制（印刷物＋CSV・JSON避難保存）', note: '国基準2年・多くの自治体条例で5年保存。月末・年度末に別フォルダへ避難保存' }
+    { id: 'fc-retention', label: '研修・委員会記録の5年保管体制（印刷物＋Excel一覧・バックアップ・閲覧用HTML）', note: '国基準2年・多くの自治体条例で5年保存。月末・年度末に別フォルダへ保存' }
   ];
 
   function getFacilityChecklist() {
@@ -3121,16 +3255,38 @@ dialog h2 {
       : DEFAULT_FACILITY_CHECKLIST;
   }
 
-  function getDefaultPlanItem(theme) {
+  function getThemeGoal(data, theme) {
+    const base = Math.max(1, Number(theme?.recommendedPerYear) || 1);
+    const custom = Number(data?.localRules?.themeGoals?.[theme?.id]);
+    if (Number.isInteger(custom) && custom >= 1 && custom <= 12) return custom;
+    return base;
+  }
+
+  function getRetentionYears(data) {
+    const y = Number(data?.localRules?.retentionYears);
+    return [2, 3, 5, 7, 10].includes(y) ? y : 5;
+  }
+
+  function hasCustomLocalRules(data) {
+    const lr = data?.localRules;
+    if (!lr) return false;
+    if (String(lr.municipalityName || '').trim()) return true;
+    if (String(lr.customNote || '').trim()) return true;
+    if (getRetentionYears(data) !== 5) return true;
+    return PACK.themes.some((t) => getThemeGoal(data, t) !== Math.max(1, Number(t.recommendedPerYear) || 1));
+  }
+
+  function getDefaultPlanItem(theme, data) {
+    const goal = getThemeGoal(data, theme);
     return {
-      months: theme.defaultPlanMonths || (theme.recommendedPerYear >= 2 ? '上期・下期（年2回）' : '年度内1回'),
+      months: theme.defaultPlanMonths || (goal >= 2 ? `上期・下期（年${goal}回）` : '年度内1回'),
       target: '全従業者（非常勤・新規採用時含む）',
       owner: '管理者・担当（講義＋クイズ＋検討会）'
     };
   }
 
   function getAnnualPlanItem(data, theme) {
-    const def = getDefaultPlanItem(theme);
+    const def = getDefaultPlanItem(theme, data);
     const saved = data.annualPlan && data.annualPlan[theme.id];
     if (!saved || typeof saved !== 'object') return def;
     return {
@@ -3228,10 +3384,17 @@ dialog h2 {
       meetingRecords: [],
       facilityChecks: {},
       annualPlan: {},
+      localRules: {
+        municipalityName: '',
+        retentionYears: 5,
+        themeGoals: {},
+        customNote: ''
+      },
       handoverMemo: '',
       ui: {
         onboardingHidden: false,
-        planPrintedOnce: false
+        planPrintedOnce: false,
+        fiscalEndDismissed: false
       },
       savedAt: null,
       lastBackupAt: null,
@@ -3302,10 +3465,23 @@ dialog h2 {
           }
         ]))
         : {},
+      localRules: {
+        municipalityName: String(raw.localRules?.municipalityName ?? '').slice(0, 80),
+        retentionYears: [2, 3, 5, 7, 10].includes(Number(raw.localRules?.retentionYears)) ? Number(raw.localRules.retentionYears) : 5,
+        themeGoals: (raw.localRules?.themeGoals && typeof raw.localRules.themeGoals === 'object' && !Array.isArray(raw.localRules.themeGoals))
+          ? Object.fromEntries(
+            Object.entries(raw.localRules.themeGoals)
+              .map(([k, v]) => [String(k).slice(0, 60), Number(v)])
+              .filter(([, v]) => Number.isInteger(v) && v >= 1 && v <= 12)
+          )
+          : {},
+        customNote: String(raw.localRules?.customNote ?? '').slice(0, 1000)
+      },
       handoverMemo: String(raw.handoverMemo ?? '').slice(0, 2000),
       ui: {
         onboardingHidden: Boolean(raw.ui?.onboardingHidden),
-        planPrintedOnce: Boolean(raw.ui?.planPrintedOnce)
+        planPrintedOnce: Boolean(raw.ui?.planPrintedOnce),
+        fiscalEndDismissed: Boolean(raw.ui?.fiscalEndDismissed)
       },
       savedAt: typeof raw.savedAt === 'string' ? raw.savedAt : null,
       lastBackupAt: typeof raw.lastBackupAt === 'string' ? raw.lastBackupAt : null,
@@ -3319,6 +3495,20 @@ dialog h2 {
   let editingMeetingId = null;
   let toastTimer = null;
   let confirmCallback = null;
+  let storageAvailable = checkStorageAvailable();
+  let narrowWarnDismissed = false;
+  const BROWSER_LABEL = detectBrowserLabel();
+
+  function checkStorageAvailable() {
+    try {
+      const k = `${STORAGE_KEY}__probe`;
+      localStorage.setItem(k, '1');
+      localStorage.removeItem(k);
+      return true;
+    } catch {
+      return false;
+    }
+  }
 
   // Table sort & filter state
   let matrixSortKey = 'code';
@@ -3372,10 +3562,12 @@ dialog h2 {
     const indicator = document.getElementById('save-indicator');
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      indicator.textContent = `保存済 ${state.savedAt.slice(11)}`;
+      storageAvailable = true;
+      indicator.textContent = `保存済 ${state.savedAt.slice(11)}（${BROWSER_LABEL}）`;
     } catch {
-      indicator.textContent = '自動保存不可（JSON保存推奨）';
-      showToast('ブラウザの自動保存が無効です。作業後はJSONバックアップ保存をご利用ください。');
+      storageAvailable = false;
+      indicator.textContent = '自動保存不可（バックアップ保存推奨）';
+      showToast('ブラウザの自動保存が無効です。作業後は「丸ごとバックアップを保存」をご利用ください。');
     }
     renderStatusBanners();
   }
@@ -3542,6 +3734,31 @@ dialog h2 {
     document.getElementById('temp-path-warning').hidden = !isTemp;
   }
 
+  function checkNarrowScreenWarning() {
+    const elNode = document.getElementById('narrow-screen-warning');
+    if (!elNode) return;
+    elNode.hidden = narrowWarnDismissed || window.innerWidth >= 720;
+  }
+
+  function checkFiscalEndBanner() {
+    const banner = document.getElementById('fiscal-end-banner');
+    if (!banner) return;
+    const now = new Date();
+    const isFiscalEnd = now.getFullYear() >= PACK.fiscalYear + 1 && (now.getMonth() + 1 === 2 || now.getMonth() + 1 === 3);
+    const shouldShow = !IS_DEMO && !isArchiveMode() && !state.ui?.fiscalEndDismissed && isFiscalEnd;
+    banner.hidden = !shouldShow;
+  }
+
+  function hasUnsavedDraft() {
+    if (isArchiveMode() || IS_DEMO) return false;
+    const hasQuizSelection = Boolean(document.querySelector('#quiz-questions-container input[type="radio"]:checked'));
+    const hasQuizRefl = Boolean(document.getElementById('quiz-reflection')?.value.trim());
+    const hasMeetingDisc = Boolean(document.getElementById('meeting-discussion')?.value.trim());
+    const hasMeetingDec = Boolean(document.getElementById('meeting-decisions')?.value.trim());
+    const noStorageDirty = !storageAvailable && (Number(state.changesSinceBackup) || 0) > 0;
+    return hasQuizSelection || hasQuizRefl || hasMeetingDisc || hasMeetingDec || Boolean(editingMeetingId) || noStorageDirty;
+  }
+
   // --- Staff Mode (Shared PC Protection Lock) ---
   function applyStaffModeUI() {
     const shell = document.getElementById('app-shell');
@@ -3600,6 +3817,16 @@ dialog h2 {
     const archiveBanner = document.getElementById('archive-mode-banner');
     const remindBanner = document.getElementById('backup-remind-banner');
     const statusSummary = document.getElementById('backup-status-summary');
+    const storageWarn = document.getElementById('storage-warning-banner');
+    const browserNote = document.getElementById('browser-storage-note');
+
+    if (storageWarn) storageWarn.hidden = storageAvailable;
+    if (browserNote) {
+      browserNote.textContent = storageAvailable
+        ? `保存先：このパソコンの ${BROWSER_LABEL} に自動保存中（別のブラウザで開くと空に見えますので、毎回同じブラウザ・同じフォルダから開いてください）`
+        : `注意：このブラウザ（${BROWSER_LABEL}）では自動保存が無効です。作業後は下の「丸ごとバックアップを保存」または「5年保管・閲覧用HTMLを保存」を行ってください。`;
+    }
+    checkFiscalEndBanner();
 
     if (isArchiveMode()) {
       archiveBanner.hidden = false;
@@ -3614,7 +3841,7 @@ dialog h2 {
       remindBanner.hidden = !showRemind;
       if (showRemind) {
         document.getElementById('backup-remind-text').textContent =
-          `まだ別フォルダへ避難保存していない新しい記録が ${pending} 件あります（5年保管のため定期CSV/JSON保存をおすすめします）。`;
+          `まだ別フォルダへ保存していない新しい記録が ${pending} 件あります（5年保管のため定期バックアップ・Excel保存をおすすめします）。`;
       }
     }
 
@@ -3625,23 +3852,29 @@ dialog h2 {
     } else if (state.lastBackupAt) {
       statusSummary.className = pendingCount > 0 ? 'backup-status-bar needs-backup' : 'backup-status-bar';
       statusSummary.textContent = pendingCount > 0
-        ? `最終避難保存：${state.lastBackupAt} ／ 未避難の新しい記録：${pendingCount}件`
-        : `最終避難保存：${state.lastBackupAt}（最新の記録まで避難保存済みです）`;
+        ? `最終バックアップ保存：${state.lastBackupAt} ／ 未保存の新しい記録：${pendingCount}件`
+        : `最終バックアップ保存：${state.lastBackupAt}（最新の記録まで別フォルダへ保存済みです）`;
     } else {
       statusSummary.className = pendingCount > 0 ? 'backup-status-bar needs-backup' : 'backup-status-bar';
       statusSummary.textContent = pendingCount > 0
-        ? `最終避難保存：未実施 ／ 未避難の新しい記録：${pendingCount}件（下のCSVまたはJSON保存で避難保管してください）`
-        : '最終避難保存：未実施（記録が溜まったら下のCSV・JSONボタンで別フォルダへ避難保存できます）';
+        ? `最終バックアップ保存：未実施 ／ 未保存の新しい記録：${pendingCount}件（下のボタンでバックアップ・閲覧用HTML・Excel一覧を保存してください）`
+        : '最終バックアップ保存：未実施（記録が溜まったら下のボタンで別フォルダへ保存できます）';
     }
 
     const facInput = document.getElementById('facility-name');
     const mgrInput = document.getElementById('manager-name');
     const pinInput = document.getElementById('manager-pin');
     const handoverEl = document.getElementById('handover-memo');
+    const muniEl = document.getElementById('local-municipality');
+    const retEl = document.getElementById('local-retention-years');
+    const noteEl = document.getElementById('local-custom-note');
     facInput.readOnly = isArchiveMode();
     mgrInput.readOnly = isArchiveMode();
     pinInput.readOnly = isArchiveMode();
     if (handoverEl) handoverEl.readOnly = isArchiveMode();
+    if (muniEl) muniEl.readOnly = isArchiveMode();
+    if (retEl) retEl.disabled = isArchiveMode();
+    if (noteEl) noteEl.readOnly = isArchiveMode();
   }
 
   // --- Tabs (accessible keyboard support) ---
@@ -3723,6 +3956,8 @@ dialog h2 {
     document.getElementById('mode-pill').textContent = IS_DEMO ? '無料体験版（1テーマ解放）' : `製品版・v${PACK.version}`;
     document.getElementById('pack-version-note').textContent = `完全オフライン / ${PACK.fiscalYear}年度版`;
     document.getElementById('footer-disclaimer').textContent = `【ご注意】${PACK.disclaimer}`;
+    const lawBasisEl = document.getElementById('footer-law-basis');
+    if (lawBasisEl) lawBasisEl.textContent = PACK.lawBasisLabel || `法令基準：${PACK.fiscalYear}年度版基準`;
     document.getElementById('footer-pack-info').textContent = `${PACK.packId} / v${PACK.version}${IS_DEMO ? ' (体験版)' : ''}`;
     if (IS_DEMO) {
       document.getElementById('demo-banner').hidden = false;
@@ -3737,15 +3972,18 @@ dialog h2 {
     const treeEl = document.getElementById('guide-folder-tree');
     if (treeEl) {
       const fy = PACK.fiscalYear;
+      const slug = getServiceSlug();
+      const baseName = `${fy}年度_法定研修_${slug}`;
       treeEl.textContent =
 `ドキュメント\\法定研修記録\\
 ├── ${fy}年度\\
-│   ├── ${PACK.fileBaseName}.html   ← 普段使うアプリ本体（動かさない）
-│   └── 避難保存\\
-│       ├── バックアップ_${PACK.packId}_YYYY-MM-DD.json   ← 過去画面の閲覧・復元用
-│       ├── ${PACK.packId}_受講マトリクス_YYYY-MM-DD.csv  ← Excel一覧表（日付入り）
-│       ├── ${PACK.packId}_受講履歴明細_YYYY-MM-DD.csv    ← タイムスタンプ付の全履歴
-│       └── ${PACK.packId}_検討会議事録_YYYY-MM-DD.csv    ← 議事録一覧
+│   ├── 01_【ここをダブルクリック】${baseName}.html   ← 普段使うアプリ本体（動かさない）
+│   └── 5年保管・バックアップ\\
+│       ├── 【5年保管_閲覧用】${baseName}_YYYY-MM-DD.html      ← 5年後もそのまま開ける1枚保存
+│       ├── 【バックアップ_開かない】${baseName}_YYYY-MM-DD.json ← 復元・過去画面閲覧用
+│       ├── ${baseName}_受講一覧_YYYY-MM-DD.csv               ← Excel一覧表
+│       ├── ${baseName}_受講履歴明細_YYYY-MM-DD.csv           ← 日時付の全履歴
+│       └── ${baseName}_検討会議事録_YYYY-MM-DD.csv           ← 議事録一覧
 └── ${fy + 1}年度\\ ...（直近5年分を年度別に保管＋USB/社内共有サーバーへ定期コピー）`;
     }
 
@@ -3754,10 +3992,12 @@ dialog h2 {
     document.getElementById('staff-joined').value = todayISO();
     if (isArchiveMode()) {
       document.getElementById('save-indicator').textContent = '過去データ閲覧中';
+    } else if (!storageAvailable) {
+      document.getElementById('save-indicator').textContent = '自動保存不可（バックアップ保存推奨）';
     } else if (state.savedAt) {
-      document.getElementById('save-indicator').textContent = `保存済 ${state.savedAt.slice(11) || state.savedAt}`;
+      document.getElementById('save-indicator').textContent = `保存済 ${state.savedAt.slice(11) || state.savedAt}（${BROWSER_LABEL}）`;
     } else {
-      document.getElementById('save-indicator').textContent = 'ブラウザ自動保存';
+      document.getElementById('save-indicator').textContent = `${BROWSER_LABEL} に自動保存`;
     }
     renderStatusBanners();
   }
@@ -3777,7 +4017,7 @@ dialog h2 {
     }, recs[0]);
     const latest = recs.reduce((l, cur) => (String(cur.completedAt) >= String(l.completedAt) ? cur : l), recs[0]);
     const dates = [...new Set(recs.map((r) => r.completedAt).filter(Boolean))].sort();
-    const goal = Math.max(1, Number(theme.recommendedPerYear) || 1);
+    const goal = getThemeGoal(data, theme);
     return {
       count: recs.length,
       best,
@@ -3797,12 +4037,13 @@ dialog h2 {
       unlockedThemes.forEach((t) => {
         const stats = getStaffThemeStats(data, s, t);
         if (!stats.goalMet) {
-          const remain = Math.max(1, (Number(t.recommendedPerYear) || 1) - stats.count);
+          const goal = getThemeGoal(data, t);
+          const remain = Math.max(1, goal - stats.count);
           missing.push({
             theme: t,
             status: stats.count === 0 ? '未' : `あと${remain}回`,
             count: stats.count,
-            goal: Number(t.recommendedPerYear) || 1
+            goal
           });
         }
       });
@@ -3962,7 +4203,7 @@ dialog h2 {
       alerts.push({ sev: 'normal', text: `施設側チェック（BCP計画書本体・指針・実動訓練等）が残り ${facChecklist.length - facChecked}項目です`, action: '確認する', fn: () => { const det = document.getElementById('facility-checklist-details'); det.open = true; det.scrollIntoView({ behavior: 'smooth' }); } });
     }
     if (!IS_DEMO && !isArchiveMode() && (Number(state.changesSinceBackup) || 0) > 0) {
-      alerts.push({ sev: 'warn', text: `別フォルダへ未避難の記録が ${state.changesSinceBackup}件あります（CSV/JSON保存推奨）`, action: '避難保存', fn: () => { selectTab('tab-ledger'); document.getElementById('data-management-card').scrollIntoView({ behavior: 'smooth' }); } });
+      alerts.push({ sev: 'warn', text: `別フォルダへ未保存の記録が ${state.changesSinceBackup}件あります（バックアップ・Excel・閲覧用HTML保存推奨）`, action: '保存画面へ', fn: () => { selectTab('tab-ledger'); document.getElementById('data-management-card').scrollIntoView({ behavior: 'smooth' }); } });
     }
 
     if (alerts.length === 0) {
@@ -4015,6 +4256,7 @@ dialog h2 {
     renderOnboardingAndCockpit(data);
     renderMonthlyProgress();
     renderAnnualPlanAndChecklist();
+    renderLocalRulesSection();
 
     const grid = document.getElementById('theme-card-grid');
     grid.textContent = '';
@@ -4023,10 +4265,11 @@ dialog h2 {
       const locked = isThemeLocked(t);
       const qCount = data.quizRecords.filter((q) => q.themeId === t.id).length;
       const mCount = data.meetingRecords.filter((m) => m.themeId === t.id).length;
-      const pct = Math.min(100, Math.round(((mCount + (qCount > 0 ? 1 : 0)) / Math.max(1, t.recommendedPerYear)) * 100));
+      const goal = getThemeGoal(data, t);
+      const pct = Math.min(100, Math.round(((mCount + (qCount > 0 ? 1 : 0)) / Math.max(1, goal)) * 100));
 
       const card = el('article', { className: `theme-card${locked ? ' locked' : ''}` });
-      const statusText = locked ? '製品版で解放' : (mCount >= t.recommendedPerYear || (mCount >= 1 && qCount >= 1)) ? '○ 実施済' : (mCount > 0 || qCount > 0) ? '実施中' : '未実施';
+      const statusText = locked ? '製品版で解放' : (mCount >= goal || (mCount >= 1 && qCount >= 1)) ? '○ 実施済' : (mCount > 0 || qCount > 0) ? '実施中' : '未実施';
       const statusCls = locked ? 'theme-status locked-badge' : (statusText === '○ 実施済' ? 'theme-status done' : 'theme-status');
 
       card.append(
@@ -4035,7 +4278,7 @@ dialog h2 {
           el('span', { className: statusCls, text: statusText })
         ]),
         el('h3', { text: t.title }),
-        el('p', { className: 'theme-card-meta', text: `${t.categoryLabel} ／ 目安：年${t.recommendedPerYear}回` }),
+        el('p', { className: 'theme-card-meta', text: `${t.categoryLabel} ／ 目安：年${goal}回` }),
         el('p', { className: 'theme-card-meta', text: locked ? '※ 無料体験版では先頭テーマのみ収録しています。' : `実績：クイズ受講 ${qCount}件 ・ 検討会 ${mCount}回` })
       );
 
@@ -4077,7 +4320,7 @@ dialog h2 {
           el('strong', { text: `${idx + 1}. ${t.title}` }),
           t.locked ? el('span', { className: 'badge-retired', text: '製品版' }) : null
         ]);
-        const tdRec = el('td', { text: `年${t.recommendedPerYear}回`, style: 'white-space:nowrap;text-align:center;' });
+        const tdRec = el('td', { text: `年${getThemeGoal(data, t)}回`, style: 'white-space:nowrap;text-align:center;' });
 
         const makePlanInput = (field, val, maxLen) => {
           const inp = el('input', { type: 'text', value: val, maxlength: String(maxLen) });
@@ -4140,6 +4383,63 @@ dialog h2 {
     }
   }
 
+  // --- Local Municipality / Ordinance Settings (Two-Layer UI) ---
+  function renderLocalRulesSection() {
+    const data = getActiveData();
+    const lr = data.localRules || { municipalityName: '', retentionYears: 5, themeGoals: {}, customNote: '' };
+    const muniEl = document.getElementById('local-municipality');
+    const retEl = document.getElementById('local-retention-years');
+    const noteEl = document.getElementById('local-custom-note');
+    const badgeEl = document.getElementById('local-rules-badge');
+    const grid = document.getElementById('local-goals-grid');
+
+    if (muniEl && document.activeElement !== muniEl) muniEl.value = lr.municipalityName || '';
+    if (retEl) retEl.value = String(getRetentionYears(data));
+    if (noteEl && document.activeElement !== noteEl) noteEl.value = lr.customNote || '';
+
+    if (badgeEl) {
+      const custom = hasCustomLocalRules(data);
+      badgeEl.textContent = custom ? '自治体ルール調整済' : '標準（国基準＋5年保管）';
+      badgeEl.classList.toggle('local-rules-badge-custom', custom);
+      badgeEl.classList.remove('all-done');
+    }
+
+    if (grid) {
+      grid.textContent = '';
+      PACK.themes.forEach((t) => {
+        const curGoal = getThemeGoal(data, t);
+        const selId = `local-goal-${t.id}`;
+        const sel = el('select', { id: selId });
+        [1, 2, 3, 4].forEach((n) => {
+          const opt = el('option', { value: String(n), text: `年${n}回` });
+          if (n === curGoal) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        sel.disabled = isArchiveMode();
+        sel.addEventListener('change', () => {
+          if (isArchiveMode()) return;
+          if (!state.localRules || typeof state.localRules !== 'object') {
+            state.localRules = { municipalityName: '', retentionYears: 5, themeGoals: {}, customNote: '' };
+          }
+          if (!state.localRules.themeGoals || typeof state.localRules.themeGoals !== 'object') {
+            state.localRules.themeGoals = {};
+          }
+          const v = Number(sel.value);
+          const base = Math.max(1, Number(t.recommendedPerYear) || 1);
+          if (v === base) delete state.localRules.themeGoals[t.id];
+          else state.localRules.themeGoals[t.id] = v;
+          saveState(false);
+          renderAllSummaries();
+          loadQuizTheme(currentQuizThemeId);
+        });
+        grid.appendChild(el('div', { className: 'local-goal-item' }, [
+          el('label', { for: selId, text: t.shortTitle }),
+          sel
+        ]));
+      });
+    }
+  }
+
   // --- Populate Selects ---
   function populateThemeSelects() {
     const qSel = document.getElementById('quiz-theme-select');
@@ -4184,7 +4484,7 @@ dialog h2 {
     qStaffSel.appendChild(el('option', { value: '', text: '（下の欄へ手入力する）' }));
     activeStaff.forEach((s) => {
       const stats = getStaffThemeStats(data, s, theme);
-      const goal = Math.max(1, Number(theme.recommendedPerYear) || 1);
+      const goal = getThemeGoal(data, theme);
       const tag = stats.goalMet ? '【済】' : stats.count === 0 ? '【未】' : `【あと${goal - stats.count}回】`;
       qStaffSel.appendChild(el('option', { value: s.id, text: `[${s.code}] ${s.name}（${s.role}）${tag}` }));
     });
@@ -4226,9 +4526,11 @@ dialog h2 {
 
     const meta = document.getElementById('quiz-theme-meta');
     meta.textContent = '';
+    const data = getActiveData();
+    const goal = getThemeGoal(data, theme);
     meta.append(
       el('span', { className: 'info-chip', text: theme.categoryLabel }),
-      el('span', { className: 'info-chip', text: `目安：年${theme.recommendedPerYear}回` }),
+      el('span', { className: 'info-chip', text: `目標：年${goal}回` }),
       el('span', { className: 'info-chip', text: `標準時間：約${theme.estimatedMinutes}分` }),
       el('span', { className: 'info-chip', text: `クイズ：全${theme.quizzes.length}問` })
     );
@@ -4863,18 +5165,19 @@ dialog h2 {
         const stats = getStaffThemeStats(data, s, t);
         if (stats.count > 0) {
           const md = shortMonthDay(stats.latest.completedAt);
+          const goal = getThemeGoal(data, t);
           if (stats.goalMet) {
             completedThemes++;
             const head = stats.count >= 2
               ? `○ ${stats.count}回 ${stats.best.score}/${t.quizzes.length}`
               : `○ ${stats.best.score}/${t.quizzes.length}`;
-            return el('td', { className: 'cell-done', title: `受講回数：${stats.count}回（目標${t.recommendedPerYear}回）／日付：${stats.dates.join('・')}` }, [
+            return el('td', { className: 'cell-done', title: `受講回数：${stats.count}回（目標${goal}回）／日付：${stats.dates.join('・')}` }, [
               head,
               md ? el('span', { className: 'cell-date', text: `(${md})` }) : null
             ]);
           }
-          return el('td', { className: 'cell-partial', title: `目標年${t.recommendedPerYear}回のうち${stats.count}回受講済／日付：${stats.dates.join('・')}` }, [
-            `△ ${stats.count}/${t.recommendedPerYear}回`,
+          return el('td', { className: 'cell-partial', title: `目標年${goal}回のうち${stats.count}回受講済／日付：${stats.dates.join('・')}` }, [
+            `△ ${stats.count}/${goal}回`,
             md ? el('span', { className: 'cell-date', text: `${stats.best.score}/${t.quizzes.length} (${md})` }) : null
           ]);
         }
@@ -5037,18 +5340,24 @@ dialog h2 {
     }
     const data = getActiveData();
     const fy = Number(data.fiscalYear) || PACK.fiscalYear;
+    const retYears = getRetentionYears(data);
+    const muni = String(data.localRules?.municipalityName || '').trim();
+    const customNote = String(data.localRules?.customNote || '').trim();
+    const subParts = [`対象サービス：${PACK.serviceType}`, `責任者：${data.facility.managerName || '管理者'}`];
+    if (muni) subParts.push(`管轄：${muni}`);
     prepareAndPrint((area) => {
-      area.appendChild(printHeaderNode(`${fy}年度 法定研修・事例検討会 年間計画書`, `対象サービス：${PACK.serviceType} ／ 責任者：${data.facility.managerName || '管理者'}`));
+      area.appendChild(printHeaderNode(`${fy}年度 法定研修・事例検討会 年間計画書`, subParts.join(' ／ ')));
       const tbody = el('tbody');
       PACK.themes.forEach((t, idx) => {
         const plan = getAnnualPlanItem(data, t);
+        const goal = getThemeGoal(data, t);
         const qCount = data.quizRecords.filter((q) => q.themeId === t.id).length;
         const mCount = data.meetingRecords.filter((m) => m.themeId === t.id).length;
         const statusStr = t.locked ? '（製品版収録）' : `クイズ${qCount}件 / 検討会${mCount}回`;
         tbody.appendChild(el('tr', {}, [
           el('td', { text: String(idx + 1), className: 'center', style: 'width:5%;' }),
           el('td', { text: `${t.title}\n（${t.categoryLabel}）`, style: 'white-space:pre-line;width:27%;' }),
-          el('td', { text: `年${t.recommendedPerYear}回`, className: 'center', style: 'width:8%;' }),
+          el('td', { text: `年${goal}回`, className: 'center', style: 'width:8%;' }),
           el('td', { text: plan.months || '—', style: 'width:16%;' }),
           el('td', { text: plan.target || '—', style: 'width:18%;' }),
           el('td', { text: plan.owner || '—', style: 'width:16%;' }),
@@ -5059,7 +5368,7 @@ dialog h2 {
         el('thead', {}, [el('tr', {}, [
           el('th', { text: 'No', className: 'center' }),
           el('th', { text: '研修・検討テーマ / 区分' }),
-          el('th', { text: '目安', className: 'center' }),
+          el('th', { text: '目標', className: 'center' }),
           el('th', { text: '実施予定月' }),
           el('th', { text: '対象者' }),
           el('th', { text: '担当・実施方法' }),
@@ -5073,11 +5382,17 @@ dialog h2 {
           el('li', { text: '対象者：正職員・非常勤・パート・夜勤専従等を含む全従業者を対象とし、中途・新規採用者へは入職時に個別フォローを実施する。' }),
           el('li', { text: '欠席者対応：検討会・集合研修を欠席した職員は、配布レジュメ・確認クイズ・議事録の回覧により後日フォローし受講台帳へ記録する。' }),
           el('li', { text: '別枠管理事項：BCP計画書本体・各種指針・実動の防災避難/消火/感染実技訓練・外部資格研修（認知症介護基礎研修等）は各施設ファイルにて別途整備・実施する。' }),
-          el('li', { text: '記録の保管：年間計画書・使用資料・受講台帳（CSV/印刷）・確認シート・議事録は年度ごとにまとめ、国基準（2年）および自治体条例（5年）を踏まえ5年間保管する。' })
+          el('li', { text: `記録の保管：年間計画書・使用資料・受講台帳（Excel/閲覧用HTML/印刷）・確認シート・議事録は年度ごとにまとめ、国基準（2年）および当事業所設定（${retYears}年間）に基づき保管する。` })
         ])
       ]));
+      if (customNote) {
+        area.appendChild(el('div', { className: 'print-box' }, [
+          el('h2', { text: `管轄自治体（条例・保険者判断）の独自ルール・確認メモ${muni ? `（${muni}）` : ''}` }),
+          el('p', { text: customNote, style: 'white-space:pre-wrap;margin:0;' })
+        ]));
+      }
       area.appendChild(stampRowNode());
-      area.appendChild(el('p', { className: 'print-footer-note', text: PACK.disclaimer }));
+      area.appendChild(el('p', { className: 'print-footer-note', text: `${PACK.lawBasisLabel ? `${PACK.lawBasisLabel} ／ ` : ''}${PACK.disclaimer}` }));
     }, false);
   }
 
@@ -5316,7 +5631,7 @@ dialog h2 {
                   ? `○${stats.count}回(${stats.best.score}/${t.quizzes.length})\n${md}`
                   : `○(${stats.best.score}/${t.quizzes.length})\n${md}`;
               } else {
-                cellText = `△${stats.count}/${t.recommendedPerYear}回(${stats.best.score}/${t.quizzes.length})\n${md}`;
+                cellText = `△${stats.count}/${getThemeGoal(data, t)}回(${stats.best.score}/${t.quizzes.length})\n${md}`;
               }
             }
             tr.appendChild(el('td', {
@@ -5344,7 +5659,7 @@ dialog h2 {
         const mList = data.meetingRecords.filter((m) => m.themeId === t.id).map((m) => m.heldAt);
         mtb.appendChild(el('tr', {}, [
           el('td', { text: t.title }),
-          el('td', { text: `年${t.recommendedPerYear}回目安`, className: 'center' }),
+          el('td', { text: `年${getThemeGoal(data, t)}回目安`, className: 'center' }),
           el('td', { text: `${mList.length}回`, className: 'center' }),
           el('td', { text: mList.join('、') || '（未実施）' })
         ]));
@@ -5439,6 +5754,7 @@ dialog h2 {
   function exportMatrixCsv() {
     if (demoGuard()) return;
     const data = getActiveData();
+    const fy = Number(data.fiscalYear) || PACK.fiscalYear;
     const sortedStaff = sortStaffList(data.staff);
     const header = ['社員番号', '氏名', '在籍状態', '職種', '入職日', ...PACK.themes.map((t) => `${t.title}(回数/目標・最高点・受講日)`), '外部研修メモ'];
     const rows = [header];
@@ -5447,18 +5763,19 @@ dialog h2 {
         const stats = getStaffThemeStats(data, s, t);
         if (stats.count === 0) return '未受講';
         const tag = stats.goalMet ? '達成' : '途中';
-        return `${tag}${stats.count}/${t.recommendedPerYear}回(最高${stats.best.score}/${t.quizzes.length}・${stats.dates.join('/')})`;
+        return `${tag}${stats.count}/${getThemeGoal(data, t)}回(最高${stats.best.score}/${t.quizzes.length}・${stats.dates.join('/')})`;
       });
       rows.push([s.code, s.name, s.active ? '在籍' : '退職済', s.role, s.joinedAt, ...cells, s.externalTrainingMemo]);
     });
-    downloadCsv(`${data.packId || PACK.packId}_受講マトリクス_${todayISO()}.csv`, rows);
+    downloadCsv(`${fy}年度_法定研修_${getServiceSlug()}_受講一覧_${todayISO()}.csv`, rows);
     markBackedUp();
-    showToast('受講マトリクスCSV（Excel対策済）を出力しました。5年保管フォルダへ保存してください。');
+    showToast('受講一覧（Excel用）を保存しました。5年保管フォルダへ保管してください。');
   }
 
   function exportQuizDetailCsv() {
     if (demoGuard()) return;
     const data = getActiveData();
+    const fy = Number(data.fiscalYear) || PACK.fiscalYear;
     const header = ['記録タイムスタンプ', '受講日', '社員番号', '職員氏名', '職種', 'テーマ', '初回正解数', '最終正解数', '問題数', '振り返り・現場で意識したいこと'];
     const rows = [header];
     data.quizRecords.forEach((r) => {
@@ -5477,37 +5794,208 @@ dialog h2 {
         r.reflection || ''
       ]);
     });
-    downloadCsv(`${data.packId || PACK.packId}_受講履歴明細_${todayISO()}.csv`, rows);
+    downloadCsv(`${fy}年度_法定研修_${getServiceSlug()}_受講履歴明細_${todayISO()}.csv`, rows);
     markBackedUp();
-    showToast('受講履歴明細CSV（タイムスタンプ付）を出力しました。');
+    showToast('受講履歴明細（日時付・Excel用）を保存しました。');
   }
 
   function exportMeetingCsv() {
     if (demoGuard()) return;
     const data = getActiveData();
+    const fy = Number(data.fiscalYear) || PACK.fiscalYear;
     const rows = [['記録タイムスタンプ', '開催日', 'テーマ', '時間・場所', '進行者', '出席者', '協議内容', '決定対策', '周知方法', '次回予定日']];
     data.meetingRecords.forEach((m) => {
       const names = m.attendeeStaffIds.map((id) => data.staff.find((s) => s.id === id)?.name).filter(Boolean);
       if (m.attendeesOther) names.push(m.attendeesOther);
       rows.push([m.recordedAt || '', m.heldAt, getTheme(m.themeId).title, m.timePlace, m.facilitator, names.join(' / '), m.discussion, m.decisions, m.announcementMethod, m.nextScheduledAt]);
     });
-    downloadCsv(`${data.packId || PACK.packId}_検討会議事録_${todayISO()}.csv`, rows);
+    downloadCsv(`${fy}年度_法定研修_${getServiceSlug()}_検討会議事録_${todayISO()}.csv`, rows);
     markBackedUp();
-    showToast('検討会議事録CSV（Excel対策済）を出力しました。');
+    showToast('検討会議事録（Excel用）を保存しました。');
+  }
+
+  function exportSnapshotHtml() {
+    if (demoGuard()) return;
+    const data = getActiveData();
+    const fy = Number(data.fiscalYear) || PACK.fiscalYear;
+    const slug = getServiceSlug();
+    const fac = data.facility.name || `${PACK.serviceType}（事業所名未設定）`;
+    const retYears = getRetentionYears(data);
+    const muni = String(data.localRules?.municipalityName || '').trim();
+    const customNote = String(data.localRules?.customNote || '').trim();
+    const sortedStaff = sortStaffList(data.staff, 'code', 'ascending');
+    const { months } = computeMonthlyStats(data);
+    const facList = getFacilityChecklist();
+    const exportedAt = nowTimestamp();
+
+    const planRows = PACK.themes.map((t, idx) => {
+      const plan = getAnnualPlanItem(data, t);
+      const goal = getThemeGoal(data, t);
+      const qc = data.quizRecords.filter((q) => q.themeId === t.id).length;
+      const mc = data.meetingRecords.filter((m) => m.themeId === t.id).length;
+      return `<tr><td class="c">${idx + 1}</td><td><strong>${escapeHtml(t.title)}</strong><br><small>${escapeHtml(t.categoryLabel)}</small></td><td class="c">年${goal}回</td><td>${escapeHtml(plan.months)}</td><td>${escapeHtml(plan.target)}</td><td>${escapeHtml(plan.owner)}</td><td class="c">クイズ${qc}件<br>検討会${mc}回</td></tr>`;
+    }).join('');
+
+    const monthHead = months.map((m) => `<th class="c">${escapeHtml(m.label)}</th>`).join('');
+    const monthQ = months.map((m) => `<td class="c">${m.quizCount}</td>`).join('');
+    const monthM = months.map((m) => `<td class="c">${m.meetingCount}</td>`).join('');
+
+    const matrixHead = PACK.themes.map((t) => `<th class="c">${escapeHtml(t.shortTitle)}</th>`).join('');
+    const matrixRows = sortedStaff.length === 0
+      ? `<tr><td colspan="${PACK.themes.length + 5}" class="c">登録職員なし</td></tr>`
+      : sortedStaff.map((s) => {
+        const nameDisp = `${s.name}${s.active ? '' : '（退職済）'}${isInFiscalYear(s.joinedAt, fy) ? '【中途】' : ''}`;
+        const cells = PACK.themes.map((t) => {
+          const stats = getStaffThemeStats(data, s, t);
+          if (stats.count === 0) return '<td class="c miss">未</td>';
+          const md = shortMonthDay(stats.latest.completedAt);
+          const goal = getThemeGoal(data, t);
+          const mark = stats.goalMet ? `○ ${stats.count}回` : `△ ${stats.count}/${goal}回`;
+          return `<td class="c ${stats.goalMet ? 'ok' : 'partial'}">${escapeHtml(mark)}<br><small>${stats.best.score}/${t.quizzes.length} ${escapeHtml(md)}</small></td>`;
+        }).join('');
+        return `<tr><td class="c">${escapeHtml(s.code || '—')}</td><td><strong>${escapeHtml(nameDisp)}</strong><br><small>${escapeHtml(s.role)}</small></td><td class="c">${escapeHtml(s.joinedAt || '—')}</td>${cells}<td>${escapeHtml(s.externalTrainingMemo || '—')}</td></tr>`;
+      }).join('');
+
+    const quizRows = data.quizRecords.length === 0
+      ? '<tr><td colspan="7" class="c">保存された受講履歴はありません</td></tr>'
+      : data.quizRecords.map((r) => `<tr><td class="c">${escapeHtml(r.completedAt)}<br><small>${escapeHtml(r.recordedAt || '')}</small></td><td class="c">${escapeHtml(r.staffCode || '—')}</td><td>${escapeHtml(r.staffName)}</td><td>${escapeHtml(r.role || '—')}</td><td>${escapeHtml(getTheme(r.themeId).title)}</td><td class="c">最終 ${r.score}/${r.total}<br><small>初回 ${r.firstScore}/${r.total}</small></td><td class="pre">${escapeHtml(r.reflection || '—')}</td></tr>`).join('');
+
+    const meetingBlocks = data.meetingRecords.length === 0
+      ? '<p class="muted">保存された検討会議事録はありません。</p>'
+      : data.meetingRecords.map((m) => {
+        const theme = getTheme(m.themeId);
+        const names = m.attendeeStaffIds.map((id) => data.staff.find((s) => s.id === id)?.name).filter(Boolean);
+        if (m.attendeesOther) names.push(m.attendeesOther);
+        return `<article class="box"><h3>${escapeHtml(m.heldAt)}｜${escapeHtml(theme.title)}</h3><p class="meta">進行：${escapeHtml(m.facilitator || '—')} ／ 時間・場所：${escapeHtml(m.timePlace || '—')} ／ 記録：${escapeHtml(m.recordedAt || '—')} ／ 次回予定：${escapeHtml(m.nextScheduledAt || '—')}</p><p><strong>出席者：</strong>${escapeHtml(names.join('、') || '（未記入）')}</p><p><strong>協議内容：</strong><span class="pre">${escapeHtml(m.discussion || '（未記入）')}</span></p><p><strong>決定対策：</strong><span class="pre">${escapeHtml(m.decisions || '（未記入）')}</span></p><p><strong>周知方法：</strong>${escapeHtml(m.announcementMethod || '（未記入）')}</p></article>`;
+      }).join('');
+
+    const facCheckItems = facList.map((item) => {
+      const checked = Boolean(data.facilityChecks && data.facilityChecks[item.id]);
+      return `<li>${checked ? '☑' : '☐'} <strong>${escapeHtml(item.label)}</strong><br><small>${escapeHtml(item.note)}</small></li>`;
+    }).join('');
+
+    const localNoteHtml = customNote
+      ? `<section class="box"><h2>管轄自治体（条例・保険者判断）の独自ルール・確認メモ${muni ? `（${escapeHtml(muni)}）` : ''}</h2><p class="pre">${escapeHtml(customNote)}</p></section>`
+      : '';
+
+    const html = `<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>【5年保管・閲覧用】${fy}年度 法定研修記録｜${escapeHtml(fac)}</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Yu Gothic UI", "Meiryo", "Hiragino Sans", system-ui, sans-serif; color: #111827; background: #f8fafc; line-height: 1.55; }
+  .wrap { max-inline-size: 1120px; margin: 0 auto; padding: 20px 18px 40px; }
+  header { background: #1e293b; color: #fff; padding: 18px 20px; border-radius: 10px; margin-bottom: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px; }
+  header h1 { margin: 0; font-size: 1.35rem; }
+  header p { margin: 4px 0 0; font-size: 0.9rem; opacity: 0.92; }
+  .btn-print { min-block-size: 42px; padding: 0 18px; border: 1px solid #fff; background: #fff; color: #1e293b; font-weight: 800; border-radius: 8px; cursor: pointer; font-size: 0.95rem; }
+  .box { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; break-inside: avoid; }
+  h2 { margin: 0 0 10px; font-size: 1.05rem; border-bottom: 2px solid #1e293b; padding-bottom: 4px; }
+  h3 { margin: 0 0 6px; font-size: 0.98rem; color: #1e293b; }
+  .meta { margin: 0 0 6px; font-size: 0.85rem; color: #475569; }
+  .muted { color: #64748b; font-size: 0.9rem; }
+  .pre { white-space: pre-wrap; }
+  table { inline-size: 100%; border-collapse: collapse; font-size: 0.84rem; background: #fff; }
+  th, td { border: 1px solid #475569; padding: 5px 6px; text-align: start; vertical-align: top; }
+  th { background: #e2e8f0; font-weight: 700; }
+  .c { text-align: center; }
+  .ok { background: #ecfdf5; font-weight: 700; }
+  .partial { background: #eff6ff; font-weight: 700; }
+  .miss { background: #fef3c7; }
+  .scroll { overflow-x: auto; }
+  ul.chk { margin: 0; padding-inline-start: 18px; }
+  ul.chk li + li { margin-top: 6px; }
+  footer { font-size: 0.8rem; color: #475569; border-top: 1px solid #cbd5e1; padding-top: 10px; margin-top: 18px; }
+  @page { size: A4 portrait; margin: 12mm 12mm 12mm 18mm; }
+  @media print {
+    body { background: #fff; font-size: 9pt; }
+    .wrap { padding: 0; max-inline-size: none; }
+    header { background: #fff; color: #000; border: 2px solid #000; }
+    .btn-print { display: none !important; }
+    .box { border-color: #333; box-shadow: none; }
+    th { background: #efefef; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .ok, .partial, .miss { background: #fff; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>【5年保管・閲覧用】${fy}年度 法定研修・事例検討会 記録アーカイブ</h1>
+      <p>${escapeHtml(fac)} ／ ${escapeHtml(PACK.serviceType)} ／ 責任者：${escapeHtml(data.facility.managerName || '未記入')}${muni ? ` ／ 管轄：${escapeHtml(muni)}` : ''}</p>
+      <p>保存期間設定：${retYears}年間（国基準2年・多くの自治体条例で5年） ／ 出力日時：${escapeHtml(exportedAt)}</p>
+      <p>${escapeHtml(PACK.lawBasisLabel || '')}</p>
+    </div>
+    <button type="button" class="btn-print" onclick="window.print()">A4印刷する（2穴左とじ対応）</button>
+  </header>
+  ${localNoteHtml}
+  <section class="box">
+    <h2>1. 年間研修計画 ＆ テーマ別実績サマリー</h2>
+    <div class="scroll"><table><thead><tr><th class="c">No</th><th>テーマ / 区分</th><th class="c">目標</th><th>実施予定月</th><th>対象者</th><th>担当・方法</th><th class="c">実績</th></tr></thead><tbody>${planRows}</tbody></table></div>
+  </section>
+  <section class="box">
+    <h2>2. 月別（4月〜3月）実施状況</h2>
+    <div class="scroll"><table><thead><tr><th>項目</th>${monthHead}</tr></thead><tbody><tr><th>クイズ件数</th>${monthQ}</tr><tr><th>検討会回数</th>${monthM}</tr></tbody></table></div>
+  </section>
+  <section class="box">
+    <h2>3. 職員 × テーマ 年間受講マトリクス</h2>
+    <div class="scroll"><table><thead><tr><th class="c">番号</th><th>氏名 / 職種</th><th class="c">入職日</th>${matrixHead}<th>外部研修メモ</th></tr></thead><tbody>${matrixRows}</tbody></table></div>
+  </section>
+  <section class="box">
+    <h2>4. 受講履歴明細（タイムスタンプ付）</h2>
+    <div class="scroll"><table><thead><tr><th class="c">受講日 / 記録日時</th><th class="c">番号</th><th>氏名</th><th>職種</th><th>テーマ</th><th class="c">結果</th><th>振り返り</th></tr></thead><tbody>${quizRows}</tbody></table></div>
+  </section>
+  <section class="box">
+    <h2>5. 保存済み 対策・事例検討会 議事録（全文）</h2>
+    ${meetingBlocks}
+  </section>
+  <section class="box">
+    <h2>6. 施設側チェック状況 ＆ 引き継ぎメモ</h2>
+    <ul class="chk">${facCheckItems}</ul>
+    <h3 style="margin-top:12px;">管理者・担当者 引き継ぎメモ</h3>
+    <p class="pre">${escapeHtml(data.handoverMemo || '（未記入）')}</p>
+  </section>
+  <footer>
+    <p style="margin:0 0 4px;">本ファイルは完全オフライン・1枚完結の閲覧・印刷用アーカイブです。アプリ本体のバージョンに関わらず、ブラウザでダブルクリックするだけでいつでも当時の記録を確認・印刷できます。</p>
+    <p style="margin:0;">${escapeHtml(PACK.disclaimer)}</p>
+  </footer>
+</div>
+</body>
+</html>`;
+
+    triggerDownload(
+      new Blob([html], { type: 'text/html;charset=utf-8;' }),
+      `【5年保管_閲覧用】${fy}年度_法定研修_${slug}_${todayISO()}.html`
+    );
+    markBackedUp();
+    showToast('5年保管・閲覧用HTMLを保存しました。5年後もこのファイルを開くだけで確認・印刷できます。');
   }
 
   function exportRosterJson() {
     if (demoGuard()) return;
     const data = getActiveData();
     const payload = {
-      type: 'kaigo-kenshu-staff-roster',
-      schemaVersion: SCHEMA_VERSION,
-      exportedAt: new Date().toISOString(),
+      type: 'kaigo-series-profile',
+      profileVersion: 1,
+      sourceApp: 'kaigo-kenshu',
       sourcePackId: data.packId || PACK.packId,
+      exportedAt: new Date().toISOString(),
+      facility: {
+        name: data.facility.name || '',
+        managerName: data.facility.managerName || '',
+        municipalityName: data.localRules?.municipalityName || ''
+      },
       staff: sortStaffList(data.staff, 'code', 'ascending')
     };
-    triggerDownload(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' }), `職員名簿引継ぎ_${PACK.packId}_${todayISO()}.json`);
-    showToast('職員名簿JSONを保存しました。翌年度版でそのまま読み込めます。');
+    triggerDownload(
+      new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' }),
+      `【引継ぎ用_開かない】事業所職員プロフィール_${todayISO()}.json`
+    );
+    showToast('事業所・職員プロフィールを保存しました。翌年度版やBCPアプリへそのまま読み込めます。');
   }
 
   function importRosterJson(file) {
@@ -5516,9 +6004,27 @@ dialog h2 {
     reader.onload = () => {
       try {
         const parsed = JSON.parse(String(reader.result));
-        if (!parsed || !Array.isArray(parsed.staff)) throw new Error('invalid');
+        if (!parsed || typeof parsed !== 'object') throw new Error('invalid');
+
+        let facilityApplied = 0;
+        if (parsed.facility && typeof parsed.facility === 'object') {
+          if (!state.facility.name && parsed.facility.name) {
+            state.facility.name = String(parsed.facility.name).slice(0, 80);
+            facilityApplied++;
+          }
+          if (!state.facility.managerName && parsed.facility.managerName) {
+            state.facility.managerName = String(parsed.facility.managerName).slice(0, 60);
+            facilityApplied++;
+          }
+          if (parsed.facility.municipalityName && !state.localRules?.municipalityName) {
+            state.localRules.municipalityName = String(parsed.facility.municipalityName).slice(0, 80);
+            facilityApplied++;
+          }
+        }
+
+        const staffList = Array.isArray(parsed.staff) ? parsed.staff : [];
         let added = 0;
-        parsed.staff.forEach((s) => {
+        staffList.forEach((s) => {
           const name = String(s.name ?? '').trim();
           if (!name) return;
           if (state.staff.some((ex) => ex.name === name && ex.role === String(s.role ?? '介護職'))) return;
@@ -5533,11 +6039,16 @@ dialog h2 {
           });
           added++;
         });
-        saveState(added > 0);
+
+        if (added === 0 && facilityApplied === 0 && !Array.isArray(parsed.staff) && !parsed.facility) {
+          throw new Error('invalid');
+        }
+        saveState(added > 0 || facilityApplied > 0);
+        initBranding();
         renderAllSummaries();
-        showToast(`職員名簿を読み込みました（新規追加：${added}名）。`);
+        showToast(`事業所・職員プロフィールを読み込みました（新規職員：${added}名${facilityApplied > 0 ? '／事業所情報を自動補完' : ''}）。`);
       } catch {
-        showToast('職員名簿JSONの形式が正しくありません。');
+        showToast('引継ぎファイルの形式が正しくありません。');
       }
     };
     reader.readAsText(file, 'utf-8');
@@ -5546,10 +6057,14 @@ dialog h2 {
   function exportAllJson() {
     if (demoGuard()) return;
     const data = getActiveData();
+    const fy = Number(data.fiscalYear) || PACK.fiscalYear;
     const payload = { ...data, exportedAt: new Date().toISOString() };
-    triggerDownload(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' }), `バックアップ_${data.packId || PACK.packId}_${todayISO()}.json`);
+    triggerDownload(
+      new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' }),
+      `【バックアップ_開かない】${fy}年度_法定研修_${getServiceSlug()}_${todayISO()}.json`
+    );
     markBackedUp();
-    showToast('全データJSONバックアップを保存しました。5年保管フォルダへ保存してください。');
+    showToast('丸ごとバックアップを保存しました（ダブルクリックで開かず、5年保管フォルダへ保管してください）。');
   }
 
   function viewArchiveJson(file) {
@@ -5570,7 +6085,7 @@ dialog h2 {
         selectTab('tab-dashboard');
         showToast(`過去データ「${file.name}」を読み取り専用で開きました（今期データは保護されています）。`);
       } catch {
-        showToast('バックアップJSONの形式が正しくありません。');
+        showToast('バックアップファイルの形式が正しくありません。');
       }
     };
     reader.readAsText(file, 'utf-8');
@@ -5592,22 +6107,22 @@ dialog h2 {
         if (!parsed || typeof parsed !== 'object') throw new Error('invalid');
         const nextState = sanitizeState(parsed);
         const mismatchWarn = (parsed.packId && parsed.packId !== PACK.packId)
-          ? `\n\n【注意】選択ファイルは別パック/別年度（${parsed.packId}）のデータです。過去年度を確認するだけなら「過去バックアップを閲覧（上書きなし）」をご利用ください。`
+          ? `\n\n【注意】選択ファイルは別パック/別年度（${parsed.packId}）のデータです。過去年度を確認するだけなら「過去のバックアップを見る（今の記録は消えません）」をご利用ください。`
           : '';
         const body = `現在のデータ（職員${state.staff.length}名・クイズ${state.quizRecords.length}件・議事録${state.meetingRecords.length}回）を、`
           + `ファイル「${file.name}」（職員${nextState.staff.length}名・クイズ${nextState.quizRecords.length}件・議事録${nextState.meetingRecords.length}回）の内容で上書き復元しますか？`
-          + `\n※ 必要な場合は先に「全データJSON保存」を行ってください。${mismatchWarn}`;
+          + `\n※ 必要な場合は先に「丸ごとバックアップを保存」を行ってください。${mismatchWarn}`;
 
-        openConfirm('JSONバックアップから上書き復元しますか？', body, () => {
+        openConfirm('バックアップファイルから上書き復元しますか？', body, () => {
           state = nextState;
           state.changesSinceBackup = 0;
           saveState(false);
           initBranding();
           renderAllSummaries();
-          showToast('JSONバックアップからデータを復元しました。');
+          showToast('バックアップファイルからデータを復元しました。');
         }, '上書き復元する');
       } catch {
-        showToast('JSONファイルの形式が正しくありません。');
+        showToast('バックアップファイルの形式が正しくありません。');
       }
     };
     reader.readAsText(file, 'utf-8');
@@ -5687,6 +6202,47 @@ dialog h2 {
   document.getElementById('btn-jump-backup').addEventListener('click', () => {
     selectTab('tab-ledger');
     document.getElementById('data-management-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  document.getElementById('btn-dismiss-narrow-warn').addEventListener('click', () => {
+    narrowWarnDismissed = true;
+    document.getElementById('narrow-screen-warning').hidden = true;
+  });
+  document.getElementById('btn-jump-fiscal-backup').addEventListener('click', () => {
+    selectTab('tab-ledger');
+    document.getElementById('data-management-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  document.getElementById('btn-dismiss-fiscal-end').addEventListener('click', () => {
+    if (isArchiveMode()) return;
+    state.ui = { ...(state.ui || {}), fiscalEndDismissed: true };
+    saveState(false);
+    checkFiscalEndBanner();
+  });
+
+  document.getElementById('local-municipality').addEventListener('input', (e) => {
+    if (isArchiveMode()) return;
+    state.localRules.municipalityName = e.target.value;
+    saveState(false);
+    renderLocalRulesSection();
+  });
+  document.getElementById('local-retention-years').addEventListener('change', (e) => {
+    if (isArchiveMode()) return;
+    state.localRules.retentionYears = Number(e.target.value) || 5;
+    saveState(false);
+    renderLocalRulesSection();
+  });
+  document.getElementById('local-custom-note').addEventListener('input', (e) => {
+    if (isArchiveMode()) return;
+    state.localRules.customNote = e.target.value;
+    saveState(false);
+    renderLocalRulesSection();
+  });
+  document.getElementById('btn-reset-local-rules').addEventListener('click', () => {
+    if (archiveGuard()) return;
+    state.localRules = { municipalityName: '', retentionYears: 5, themeGoals: {}, customNote: '' };
+    saveState(false);
+    renderAllSummaries();
+    loadQuizTheme(currentQuizThemeId);
+    showToast('自治体ルール詳細設定を国基準（標準＋5年保管）へ戻しました。');
   });
 
   document.getElementById('facility-name').addEventListener('input', (e) => {
@@ -5898,6 +6454,7 @@ dialog h2 {
   document.getElementById('btn-export-meeting-csv').addEventListener('click', exportMeetingCsv);
   document.getElementById('btn-export-roster').addEventListener('click', exportRosterJson);
   document.getElementById('btn-export-all-json').addEventListener('click', exportAllJson);
+  document.getElementById('btn-export-snapshot-html').addEventListener('click', exportSnapshotHtml);
 
   const inRoster = document.getElementById('input-import-roster');
   inRoster.addEventListener('change', () => {
@@ -5925,7 +6482,7 @@ dialog h2 {
     if (archiveGuard()) return;
     openConfirm(
       '全データを初期化しますか？',
-      '登録した職員名簿・受講記録・検討会議事録がすべて削除されます。必要な場合は先に「全データJSON保存」を行ってください。',
+      '登録した職員名簿・受講記録・検討会議事録がすべて削除されます。必要な場合は先に「丸ごとバックアップを保存」を行ってください。',
       () => {
         state = createDefaultState();
         try { localStorage.removeItem(STORAGE_KEY); } catch { /* noop */ }
@@ -5939,8 +6496,17 @@ dialog h2 {
     );
   });
 
+  // Unsaved draft protection & resize guard
+  window.addEventListener('resize', checkNarrowScreenWarning);
+  window.addEventListener('beforeunload', (e) => {
+    if (!hasUnsavedDraft()) return;
+    e.preventDefault();
+    e.returnValue = '';
+  });
+
   // Boot
   checkTempFolderWarning();
+  checkNarrowScreenWarning();
   initBranding();
   populateThemeSelects();
   renderAllSummaries();
